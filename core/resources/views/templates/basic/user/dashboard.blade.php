@@ -606,8 +606,14 @@
                                             <a href="{{ route('user.extensions') }}" class="btn btn-outline--base social-ext-missing-btn d-inline-flex align-items-center justify-content-center text-nowrap">
                                                 <i class="las la-puzzle-piece me-1"></i> <span class="btn-text">@lang('Extension Required')</span>
                                             </a>
-                                            <span class="text-muted small" role="status">@lang('Quick launch is temporarily unavailable')</span>
-                                            
+                                            <button type="button"
+                                                    class="btn btn--base social-visit-platform-btn btn-inject-access d-inline-flex align-items-center justify-content-center text-nowrap"
+                                                    data-platform-id="{{ $platformObj->id }}"
+                                                    data-account-id="{{ $acc->id }}"
+                                                    style="display: none !important;">
+                                                <i class="las la-external-link-alt me-1"></i>
+                                                <span class="btn-text">@lang('Open') {{ __($platformObj->name) }}</span>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -659,7 +665,14 @@
                                                 <a href="{{ route('user.extensions') }}" class="btn btn-outline--base social-ext-missing-btn d-inline-flex align-items-center justify-content-center text-nowrap">
                                                     <i class="las la-puzzle-piece me-1"></i> <span class="btn-text">@lang('Extension Required')</span>
                                                 </a>
-                                                <span class="text-muted small" role="status">@lang('Quick launch is temporarily unavailable')</span>
+                                                <button type="button"
+                                                        class="btn btn--base social-visit-platform-btn btn-inject-access d-inline-flex align-items-center justify-content-center text-nowrap"
+                                                        data-platform-id="{{ $pId }}"
+                                                        data-account-id="{{ $acc->id }}"
+                                                        style="display: none !important;">
+                                                    <i class="las la-external-link-alt me-1"></i>
+                                                    <span class="btn-text">@lang('Open') {{ __($platform->name) }}</span>
+                                                </button>
                                                 @if($isExclusive)
                                                     
                                                 @endif
