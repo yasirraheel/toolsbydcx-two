@@ -179,7 +179,7 @@ class OpenRadioTtsService
 
     public function createDub($stream, string $extension, array $options): Response
     {
-        return $this->multipartClient()->timeout(100)
+        return $this->multipartClient()->timeout(180)
             ->attach('file', $stream, 'source.' . $extension)
             ->post($this->url('dubbing'), $options);
     }

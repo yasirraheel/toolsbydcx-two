@@ -10,10 +10,21 @@ use Illuminate\Validation\Rule;
 
 final class DubbingController extends Controller
 {
+    /** OpenRadio's documented ISO language codes (50+ language catalog). */
     private const LANGUAGES = [
-        'ar' => 'Arabic', 'en' => 'English', 'fr' => 'French', 'de' => 'German',
-        'hi' => 'Hindi', 'it' => 'Italian', 'ja' => 'Japanese', 'pt' => 'Portuguese',
-        'es' => 'Spanish', 'tr' => 'Turkish', 'ur' => 'Urdu',
+        'ar' => 'Arabic', 'bn' => 'Bengali', 'bg' => 'Bulgarian', 'ca' => 'Catalan',
+        'zh' => 'Chinese', 'hr' => 'Croatian', 'cs' => 'Czech', 'da' => 'Danish',
+        'nl' => 'Dutch', 'en' => 'English', 'et' => 'Estonian', 'fi' => 'Finnish',
+        'fr' => 'French', 'de' => 'German', 'el' => 'Greek', 'gu' => 'Gujarati',
+        'he' => 'Hebrew', 'hi' => 'Hindi', 'hu' => 'Hungarian', 'id' => 'Indonesian',
+        'it' => 'Italian', 'ja' => 'Japanese', 'kn' => 'Kannada', 'ko' => 'Korean',
+        'lv' => 'Latvian', 'lt' => 'Lithuanian', 'ms' => 'Malay', 'ml' => 'Malayalam',
+        'mr' => 'Marathi', 'no' => 'Norwegian', 'pl' => 'Polish', 'pt' => 'Portuguese',
+        'pa' => 'Punjabi', 'ro' => 'Romanian', 'ru' => 'Russian', 'sr' => 'Serbian',
+        'sk' => 'Slovak', 'sl' => 'Slovenian', 'es' => 'Spanish', 'sw' => 'Swahili',
+        'sv' => 'Swedish', 'ta' => 'Tamil', 'te' => 'Telugu', 'th' => 'Thai',
+        'tr' => 'Turkish', 'uk' => 'Ukrainian', 'ur' => 'Urdu', 'vi' => 'Vietnamese',
+        'cy' => 'Welsh',
     ];
 
     public function __construct(private readonly OpenRadioTtsService $voice)
@@ -38,12 +49,13 @@ final class DubbingController extends Controller
         $this->authorizeVoiceAccess($request);
         abort_unless($this->enabled(), 503);
         $validated = $request->validate([
-            'media' => ['required', 'file', 'mimes:mp3,wav,m4a,mp4,webm', 'max:20480'],
-            'language' => ['required', Rule::in(array_keys(self::LANGUAGES))],
-            'source_language' => ['nullable', Rule::in(array_keys(self::LANGUAGES))],
-            'speakers' => ['nullable', 'integer', 'between:0,10'],
-            'standard_voices' => ['nullable', 'boolean'],
+            'media' => ['required', 'file', 'mimes:mp3,wav,m4a,mp4,mov,mkv,webm', 'max:102400'],
+            'target_language' => ['required', Rule::in(array_keys(self::LANGUAGES))],
+            'source_language' => ['nullable', Rule::in(['auto', ...array_keys(self::LANGUAGES)])],
+            'num_speakers' => ['nullable', 'integer', 'between:0,10'],
+            'disable_voice_cloning' => ['nullable', 'boolean'],
             'drop_background_audio' => ['nullable', 'boolean'],
+            'async' => ['nullable', 'boolean'],
             'permission' => ['accepted'],
         ]);
         $file = $validated['media'];
@@ -52,33 +64,55 @@ final class DubbingController extends Controller
 
         try {
             $result = $this->voice->createDub($stream, $file->extension(), [
-                'target_lang' => $validated['language'],
+                'target_language' => $validated['target_language'],
                 'source_language' => $validated['source_language'] ?? 'auto',
-                'num_speakers' => (string) ($validated['speakers'] ?? 0),
-                'disable_voice_cloning' => $request->boolean('standard_voices') ? 'true' : 'false',
-                'drop_background_audio' => $request->boolean('drop_background_audio') ? 'true' : 'false',
-                'async' => 'true',
+                'num_speakers' => (int) ($validated['num_speakers'] ?? 0),
+                'disable_voice_cloning' => $request->boolean('disable_voice_cloning'),
+                'drop_background_audio' => $request->boolean('drop_background_audio'),
+                'async' => $request->boolean('async', true),
             ]);
-            $projectId = $this->taskId($result->json('id'));
+            $projectId = $this->taskId($result->json('id') ?? $result->json('task_id') ?? $result->json('data.id'));
             if (!$result->successful() || !$projectId) {
-                $reason = $result->json('error');
+                $reason = $result->json('error') ?? $result->json('message');
+                if (is_array($reason)) {
+                    $reason = implode(' ', array_map('strval', $reason));
+                }
                 $message = is_string($reason) && str_contains(strtolower($reason), 'no clear spoken dialogue')
                     ? 'No clear speech was detected. Try a longer recording with a clearly audible speaker.'
-                    : 'The provider could not start your dub. Check History before resubmitting.';
+                    : (is_string($reason) && $reason !== '' ? $reason : 'The provider could not start your dub. Please try again.');
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $message], 502);
+                }
                 return back()->withErrors(['media' => $message]);
             }
 
             $project = [
                 'owner' => $request->user()->getAuthIdentifier(),
                 'id' => $projectId,
-                'language' => $validated['language'],
+                'target_language' => $validated['target_language'],
+                'source_language' => $validated['source_language'] ?? 'auto',
                 'label' => mb_substr($file->getClientOriginalName(), 0, 120),
+                'status' => strtolower((string) ($result->json('status') ?: 'queued')),
+                'created_at' => now()->toIso8601String(),
             ];
             $request->session()->put('openradio_dubbing_history', array_slice([$project, ...$this->history($request)], 0, 10));
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'job' => $project,
+                    'status' => $project['status'],
+                    'status_url' => route('user.tts.dubbing.status', ['job' => $projectId]),
+                ], 202)->header('Cache-Control', 'no-store');
+            }
+
             return redirect()->route('user.tts.dubbing', ['job' => $projectId]);
         } catch (ConnectionException) {
-            return back()->withErrors(['media' => 'The provider did not respond. Check its status before resubmitting.']);
+            $message = 'The provider did not respond. Check its status before resubmitting.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 502);
+            }
+            return back()->withErrors(['media' => $message]);
         } finally {
             if (is_resource($stream)) {
                 fclose($stream);
@@ -96,11 +130,15 @@ final class DubbingController extends Controller
         try {
             $response = $this->voice->task($project['id']);
             if (!$response->successful()) {
-                return response()->json(['status' => 'unavailable'], 502);
+                return response()->json([
+                    'status' => 'processing',
+                    'retryable' => true,
+                    'message' => 'The dubbing task is still being prepared.',
+                ], 202)->header('Cache-Control', 'private, no-store');
             }
 
-            $status = $response->json('status');
-            if ($status === 'done') {
+            $status = strtolower((string) $response->json('status'));
+            if (in_array($status, ['done', 'completed', 'complete'], true)) {
                 $media = [];
                 foreach (['audio', 'video'] as $format) {
                     if (filled($response->json($format . '_url'))) {
@@ -109,13 +147,26 @@ final class DubbingController extends Controller
                     }
                 }
 
-                return response()->json(['status' => $media ? 'completed' : 'failed', ...$media])
+                return response()->json([
+                    'status' => $media ? 'completed' : 'failed',
+                    'error' => $media ? null : ($response->json('error') ?: 'The provider did not return dubbed media.'),
+                    'duration_seconds' => $response->json('duration_seconds'),
+                    'credits_charged' => $response->json('credits_charged'),
+                    ...$media,
+                ])
                     ->header('Cache-Control', 'private, no-store');
             }
 
-            return response()->json(['status' => in_array($status, ['failed', 'error', 'cancelled'], true) ? 'failed' : 'processing']);
+            return response()->json([
+                'status' => in_array($status, ['failed', 'error', 'cancelled', 'canceled', 'expired'], true) ? 'failed' : 'processing',
+                'error' => $response->json('error') ?: null,
+            ]);
         } catch (ConnectionException) {
-            return response()->json(['status' => 'unavailable'], 502);
+            return response()->json([
+                'status' => 'processing',
+                'retryable' => true,
+                'message' => 'The provider is still processing this dub.',
+            ], 202)->header('Cache-Control', 'private, no-store');
         }
     }
 
@@ -208,6 +259,9 @@ final class DubbingController extends Controller
 
     private function taskId(mixed $value): ?string
     {
+        if (is_array($value)) {
+            $value = $value['id'] ?? $value['task_id'] ?? null;
+        }
         $id = is_int($value) ? (string) $value : $value;
         return is_string($id) && preg_match('/^[0-9]{1,20}$/D', $id) ? $id : null;
     }

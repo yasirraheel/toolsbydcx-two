@@ -55,15 +55,15 @@
                     <fieldset @disabled(!$enabled)>
                         <div class="media-input mb-3">
                             <label for="dubbing-media">Upload audio or video</label>
-                            <input id="dubbing-media" name="media" type="file" accept=".mp3,.wav,.m4a,.mp4,.webm" required>
-                            <small>MP3, WAV, M4A, MP4 or WebM. Up to 20 MB.</small>
+                            <input id="dubbing-media" name="media" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.mov,.mkv,.webm" required>
+                            <small>MP3, WAV, M4A, MP4, MOV, MKV or WebM. Up to 100 MB and 30 minutes.</small>
                         </div>
 
                         <div class="language-grid mb-3">
                             <div>
                                 <label for="dubbing-source-language">Source language</label>
                                 <select id="dubbing-source-language" name="source_language">
-                                    <option value="">Detect automatically</option>
+                                    <option value="auto" @selected(old('source_language', 'auto') === 'auto')>Detect automatically</option>
                                     @foreach ($languages as $code => $name)
                                         <option value="{{ $code }}" @selected(old('source_language') === $code)>{{ $name }}</option>
                                     @endforeach
@@ -71,24 +71,24 @@
                             </div>
                             <div>
                                 <label for="dubbing-language">Target language</label>
-                                <select id="dubbing-language" name="language" required>
+                                <select id="dubbing-language" name="target_language" required>
                                     <option value="">Choose a language</option>
                                     @foreach ($languages as $code => $name)
-                                        <option value="{{ $code }}" @selected(old('language') === $code)>{{ $name }}</option>
+                                        <option value="{{ $code }}" @selected(old('target_language') === $code)>{{ $name }}</option>
                                     @endforeach
                                 </select>
                             </div>
                         </div>
-                        <label for="dubbing-speakers">Speakers</label>
-                        <select id="dubbing-speakers" name="speakers" class="mb-3">
+                        <label for="dubbing-speakers">Number of speakers</label>
+                        <select id="dubbing-speakers" name="num_speakers" class="mb-3">
                             <option value="0">Detect automatically</option>
                             @foreach (range(1, 10) as $count)
-                                <option value="{{ $count }}" @selected((string) old('speakers') === (string) $count)>{{ $count }}</option>
+                                <option value="{{ $count }}" @selected((string) old('num_speakers') === (string) $count)>{{ $count }}</option>
                             @endforeach
                         </select>
                         <label class="mb-3">
-                            <input type="checkbox" name="standard_voices" value="1" @checked(old('standard_voices'))>
-                            Use standard voices instead of matching the original speakers.
+                            <input type="checkbox" name="disable_voice_cloning" value="1" @checked(old('disable_voice_cloning'))>
+                            Disable voice cloning and use standard voices.
                         </label>
                         <label class="mb-3">
                             <input type="checkbox" name="drop_background_audio" value="1" @checked(old('drop_background_audio'))>
@@ -98,79 +98,161 @@
                             <input type="checkbox" name="permission" value="1" required>
                             I have permission to use this media and agree to send it for external dubbing processing.
                         </label>
+                        <input type="hidden" name="async" value="1">
                         <button class="btn btn--base" type="submit">Start dubbing</button>
                     </fieldset>
                 </form>
         </section>
         <section class="card result-panel" aria-labelledby="dubbing-result">
             <h3 id="dubbing-result" class="h5 mb-3">Dubbed media</h3>
-            @if ($enabled && $project)
-                <p id="dubbing-status" role="status">Checking {{ $languages[$project['language']] }} dub…</p>
-                <audio id="dubbing-preview" controls preload="none" hidden></audio>
-                <video id="dubbing-video" controls preload="none" hidden></video>
-                <a id="dubbing-download" class="btn btn--base mt-3" hidden>Download audio</a>
-                <a id="dubbing-video-download" class="btn btn--base mt-3" hidden>Download video</a>
-            @else
-                <p class="result-placeholder">Your latest dub will appear here after you upload a file.</p>
-            @endif
+            <p id="dubbing-status" class="result-placeholder" role="status">Your latest dub will appear here after you upload a file.</p>
+            <audio id="dubbing-preview" controls preload="none" hidden></audio>
+            <video id="dubbing-video" controls preload="none" hidden></video>
+            <a id="dubbing-download" class="btn btn--base mt-3" hidden>Download audio</a>
+            <a id="dubbing-video-download" class="btn btn--base mt-3" hidden>Download video</a>
             <h3 class="h5 mt-4">History</h3>
             @if ($history)
-                <ul class="history-list">
+                <ul id="dubbing-history" class="history-list">
                     @foreach ($history as $item)
-                        <li><a href="{{ route('user.tts.dubbing', ['job' => $item['id']]) }}" @if (($project['id'] ?? null) === $item['id']) aria-current="true" @endif>{{ $item['label'] ?? 'Dub project' }} · {{ $languages[$item['language']] }}</a></li>
+                        <li><a href="{{ route('user.tts.dubbing', ['job' => $item['id']]) }}" @if (($project['id'] ?? null) === $item['id']) aria-current="true" @endif>{{ $item['label'] ?? 'Dub project' }} · {{ $languages[$item['target_language'] ?? $item['language'] ?? 'en'] ?? 'English' }}</a></li>
                     @endforeach
                 </ul>
             @else
-                <p class="result-placeholder">No dubbing jobs yet.</p>
+                <ul id="dubbing-history" class="history-list"></ul>
+                <p id="dubbing-history-empty" class="result-placeholder">No dubbing jobs yet.</p>
             @endif
         </section>
     </div>
 @endsection
 
-@if ($enabled && $project)
+@if ($enabled)
     @push('script')
         <script>
             (() => {
+                const form = document.querySelector('form[action="{{ route('user.tts.dubbing.store') }}"]');
                 const status = document.getElementById('dubbing-status');
                 const preview = document.getElementById('dubbing-preview');
                 const download = document.getElementById('dubbing-download');
                 const video = document.getElementById('dubbing-video');
                 const videoDownload = document.getElementById('dubbing-video-download');
+                const historyList = document.getElementById('dubbing-history');
+                const emptyHistory = document.getElementById('dubbing-history-empty');
                 let checks = 0;
-                async function poll() {
-                    try {
-                        const response = await fetch(@json(route('user.tts.dubbing.status', ['job' => $project['id']])), { headers: { Accept: 'application/json' } });
-                        if (!response.ok) throw new Error('Status unavailable');
-                        const job = await response.json();
-                        if (job.status === 'completed') {
-                            status.textContent = 'Your dub is ready.';
-                            if (job.audio) {
-                                preview.src = job.audio;
-                                download.href = job.audio_download;
-                                preview.hidden = download.hidden = false;
-                            }
-                            if (job.video) {
-                                video.src = job.video;
-                                videoDownload.href = job.video_download;
-                                video.hidden = videoDownload.hidden = false;
-                            }
-                            return;
-                        }
-                        if (job.status === 'failed') {
-                            status.textContent = 'The provider could not create this dub.';
-                            return;
-                        }
-                        status.textContent = 'Your dub is processing…';
-                        if (++checks < 120) {
-                            setTimeout(poll, 5000);
-                        } else {
-                            status.textContent = 'Still processing. Refresh this page to check again.';
-                        }
-                    } catch (error) {
-                        status.textContent = 'Status is temporarily unavailable. Refresh this page to check again.';
+                let activePoll = 0;
+
+                function setStatus(text, error = false) {
+                    status.textContent = text;
+                    status.classList.toggle('text-danger', error);
+                }
+
+                function languageName(code) {
+                    const labels = @json($languages);
+                    return labels[code] || code || 'Unknown';
+                }
+
+                function addHistoryItem(job) {
+                    if (!historyList || !job?.id) return;
+                    const item = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.href = @json(route('user.tts.dubbing')) + '?job=' + encodeURIComponent(job.id);
+                    link.textContent = `${job.label || 'Dub project'} · ${languageName(job.target_language)}`;
+                    link.setAttribute('aria-current', 'true');
+                    historyList.querySelectorAll('[aria-current="true"]').forEach((node) => node.removeAttribute('aria-current'));
+                    item.appendChild(link);
+                    historyList.prepend(item);
+                    if (emptyHistory) emptyHistory.hidden = true;
+                }
+
+                function resetMedia() {
+                    preview.hidden = true;
+                    video.hidden = true;
+                    download.hidden = true;
+                    videoDownload.hidden = true;
+                    preview.removeAttribute('src');
+                    video.removeAttribute('src');
+                    download.removeAttribute('href');
+                    videoDownload.removeAttribute('href');
+                }
+
+                function showCompleted(job) {
+                    setStatus('Your dub is ready.');
+                    if (job.audio) {
+                        preview.src = job.audio;
+                        download.href = job.audio_download || job.audio;
+                        preview.hidden = false;
+                        download.hidden = false;
+                    }
+                    if (job.video) {
+                        video.src = job.video;
+                        videoDownload.href = job.video_download || job.video;
+                        video.hidden = false;
+                        videoDownload.hidden = false;
                     }
                 }
-                poll();
+
+                async function poll(statusUrl) {
+                    const pollId = ++activePoll;
+                    checks = 0;
+                    resetMedia();
+                    try {
+                        while (pollId === activePoll && checks++ < 180) {
+                            const response = await fetch(statusUrl, { credentials: 'same-origin', headers: { Accept: 'application/json' }, cache: 'no-store' });
+                            if (!response.ok) throw new Error('Status unavailable');
+                            const job = await response.json();
+                            if (job.status === 'completed') {
+                                showCompleted(job);
+                                return;
+                            }
+                            if (job.status === 'failed') {
+                                setStatus(job.error || 'The provider could not create this dub.', true);
+                                return;
+                            }
+                            setStatus('Your dub is processing…');
+                            await new Promise((resolve) => setTimeout(resolve, 5000));
+                        }
+                        if (pollId === activePoll) setStatus('Still processing. You can return later to check the result.');
+                    } catch (error) {
+                        if (pollId === activePoll) setStatus('Status is temporarily unavailable. Try again in a moment.', true);
+                    }
+                }
+
+                async function submit(event) {
+                    event.preventDefault();
+                    const submitButton = form.querySelector('button[type="submit"]');
+                    const originalText = submitButton.textContent;
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'Uploading…';
+                    setStatus('Uploading media…');
+                    resetMedia();
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                            body: new FormData(form),
+                        });
+                        const payload = await response.json().catch(() => ({}));
+                        if (!response.ok || !payload.success) {
+                            const validation = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
+                            throw new Error(validation || payload.message || 'The provider could not start your dub.');
+                        }
+                        addHistoryItem(payload.job);
+                        if (payload.status_url) {
+                            window.history.replaceState({}, '', @json(route('user.tts.dubbing')) + '?job=' + encodeURIComponent(payload.job.id));
+                            await poll(payload.status_url);
+                        }
+                    } catch (error) {
+                        setStatus(error.message || 'The dubbing request failed.', true);
+                    } finally {
+                        submitButton.disabled = false;
+                        submitButton.textContent = originalText;
+                    }
+                }
+
+                if (form) form.addEventListener('submit', submit);
+                @if ($project)
+                    poll(@json(route('user.tts.dubbing.status', ['job' => $project['id']])));
+                @endif
             })();
         </script>
     @endpush
