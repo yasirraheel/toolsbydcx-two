@@ -7,10 +7,14 @@ use Illuminate\Http\Client\ConnectionException;
 use App\Services\OpenRadioTtsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 final class DubbingController extends Controller
 {
+    private const MAX_FILE_BYTES = 104857600;
+    private const CHUNK_BYTES = 2097152;
+
     /** OpenRadio's documented ISO language codes (50+ language catalog). */
     private const LANGUAGES = [
         'ar' => 'Arabic', 'bn' => 'Bengali', 'bg' => 'Bulgarian', 'ca' => 'Catalan',
@@ -60,11 +64,93 @@ final class DubbingController extends Controller
             'permission' => ['accepted'],
         ]);
         $file = $validated['media'];
-        $stream = fopen($file->getPathname(), 'rb');
+        return $this->submitFile($request, $file->getPathname(), $file->extension(), $file->getClientOriginalName(), $validated);
+    }
+
+    public function chunk(Request $request)
+    {
+        $this->authorizeVoiceAccess($request);
+        abort_unless($this->enabled(), 503);
+
+        $validated = $request->validate([
+            'chunk' => ['required', 'file', 'max:5120'],
+            'upload_id' => ['required', 'regex:/^[a-f0-9]{32}$/i'],
+            'chunk_index' => ['required', 'integer', 'min:0'],
+            'total_chunks' => ['required', 'integer', 'min:1', 'max:100'],
+            'total_size' => ['required', 'integer', 'min:1', 'max:' . self::MAX_FILE_BYTES],
+            'original_name' => ['required', 'string', 'max:200'],
+            'target_language' => ['required', Rule::in(array_keys(self::LANGUAGES))],
+            'source_language' => ['nullable', Rule::in(['auto', ...array_keys(self::LANGUAGES)])],
+            'num_speakers' => ['nullable', 'integer', 'between:0,10'],
+            'disable_voice_cloning' => ['nullable', 'boolean'],
+            'drop_background_audio' => ['nullable', 'boolean'],
+            'async' => ['nullable', 'boolean'],
+            'permission' => ['accepted'],
+        ]);
+
+        if ($validated['chunk_index'] >= $validated['total_chunks']) {
+            return response()->json(['success' => false, 'message' => 'Invalid upload part number.'], 422);
+        }
+
+        $extension = strtolower(pathinfo($validated['original_name'], PATHINFO_EXTENSION));
+        if (!in_array($extension, ['mp3', 'wav', 'm4a', 'mp4', 'mov', 'mkv', 'webm'], true)) {
+            return response()->json(['success' => false, 'message' => 'Unsupported media format.'], 422);
+        }
+
+        $owner = (string) $request->user()->getAuthIdentifier();
+        $directory = "dubbing-chunks/{$owner}/{$validated['upload_id']}";
+        $disk = Storage::disk('local');
+        $disk->makeDirectory($directory);
+        $partName = sprintf('%06d.part', $validated['chunk_index']);
+        $validated['chunk']->move($disk->path($directory), $partName);
+
+        if ($validated['chunk_index'] < $validated['total_chunks'] - 1) {
+            return response()->json([
+                'success' => true,
+                'complete' => false,
+                'chunk_index' => $validated['chunk_index'],
+            ])->header('Cache-Control', 'no-store');
+        }
+
+        $assembled = $disk->path("{$directory}/source.{$extension}");
+        $output = fopen($assembled, 'wb');
+        if (!$output) {
+            return response()->json(['success' => false, 'message' => 'The server could not prepare the upload.'], 500);
+        }
+
+        try {
+            $actualSize = 0;
+            for ($index = 0; $index < $validated['total_chunks']; $index++) {
+                $part = $disk->path($directory . '/' . sprintf('%06d.part', $index));
+                if (!is_file($part)) {
+                    return response()->json(['success' => false, 'message' => 'An upload part is missing. Please retry this upload.'], 409);
+                }
+                $actualSize += filesize($part);
+                $input = fopen($part, 'rb');
+                stream_copy_to_stream($input, $output);
+                fclose($input);
+            }
+            if ($actualSize !== (int) $validated['total_size']) {
+                return response()->json(['success' => false, 'message' => 'The uploaded file size could not be verified. Please retry.'], 422);
+            }
+        } finally {
+            fclose($output);
+        }
+
+        try {
+            return $this->submitFile($request, $assembled, $extension, $validated['original_name'], $validated);
+        } finally {
+            $disk->deleteDirectory($directory);
+        }
+    }
+
+    private function submitFile(Request $request, string $path, string $extension, string $label, array $validated)
+    {
+        $stream = fopen($path, 'rb');
         abort_unless($stream, 422);
 
         try {
-            $result = $this->voice->createDub($stream, $file->extension(), [
+            $result = $this->voice->createDub($stream, $extension, [
                 'target_language' => $validated['target_language'],
                 'source_language' => $validated['source_language'] ?? 'auto',
                 // OpenRadio receives multipart fields as strings. These values
@@ -95,7 +181,7 @@ final class DubbingController extends Controller
                 'id' => $projectId,
                 'target_language' => $validated['target_language'],
                 'source_language' => $validated['source_language'] ?? 'auto',
-                'label' => mb_substr($file->getClientOriginalName(), 0, 120),
+                'label' => mb_substr($label, 0, 120),
                 'status' => strtolower((string) ($result->json('status') ?: 'queued')),
                 'created_at' => now()->toIso8601String(),
             ];

@@ -216,22 +216,26 @@
                     }
                 }
 
-                function uploadRequest() {
+                const chunkUploadUrl = @json(route('user.tts.dubbing.chunk'));
+                const uploadChunkSize = 2 * 1024 * 1024;
+
+                function sendChunk(payload, chunkIndex, totalChunks, completedBytes, fileSize, attempt = 1) {
                     return new Promise((resolve, reject) => {
                         const xhr = new XMLHttpRequest();
-                        xhr.open('POST', form.action, true);
+                        xhr.open('POST', chunkUploadUrl, true);
                         xhr.responseType = 'json';
-                        xhr.timeout = 240000;
+                        xhr.timeout = chunkIndex === totalChunks - 1 ? 240000 : 120000;
                         xhr.withCredentials = true;
                         xhr.setRequestHeader('Accept', 'application/json');
                         xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
                         xhr.upload.addEventListener('progress', (event) => {
                             if (event.lengthComputable) {
-                                setStatus(`Uploading media… ${Math.round((event.loaded / event.total) * 100)}%`);
+                                const percent = Math.min(100, Math.round(((completedBytes + event.loaded) / fileSize) * 100));
+                                setStatus(`Uploading media… ${percent}% (part ${chunkIndex + 1}/${totalChunks})`);
                             }
                         });
                         xhr.upload.addEventListener('load', () => {
-                            setStatus('Upload complete. Starting dubbing…');
+                            if (chunkIndex === totalChunks - 1) setStatus('Upload complete. Starting dubbing…');
                         });
                         xhr.onload = () => {
                             let payload = xhr.response;
@@ -243,12 +247,58 @@
                                 return;
                             }
                             const validation = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
-                            reject(new Error(validation || payload.message || `The dubbing request failed (${xhr.status}).`));
+                            reject(new Error(validation || payload.message || `The upload part failed (${xhr.status}).`));
                         };
-                        xhr.onerror = () => reject(new Error('The upload connection failed. Please try again.'));
-                        xhr.ontimeout = () => reject(new Error('The provider took too long to accept this file. Please retry once.'));
-                        xhr.send(new FormData(form));
+                        xhr.onerror = () => reject(new Error('The upload connection failed.'));
+                        xhr.ontimeout = () => reject(new Error('This upload part timed out.'));
+                        xhr.send(payload);
                     });
+                }
+
+                async function uploadRequest() {
+                    const fileInput = form.querySelector('input[name="media"]');
+                    const file = fileInput?.files?.[0];
+                    if (!file) throw new Error('Please choose an audio or video file first.');
+
+                    const totalChunks = Math.ceil(file.size / uploadChunkSize);
+                    const uploadId = (window.crypto?.randomUUID?.() || `${Date.now()}${Math.random()}`)
+                        .replace(/[^a-f0-9]/gi, '').padEnd(32, '0').slice(0, 32).toLowerCase();
+                    const base = new FormData(form);
+                    base.delete('media');
+                    let completedBytes = 0;
+                    let result = null;
+
+                    for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
+                        const start = chunkIndex * uploadChunkSize;
+                        const end = Math.min(file.size, start + uploadChunkSize);
+                        let partResult = null;
+                        let lastError = null;
+                        for (let attempt = 1; attempt <= 3; attempt++) {
+                            const payload = new FormData();
+                            for (const [key, value] of base.entries()) payload.append(key, value);
+                            payload.append('chunk', file.slice(start, end), file.name);
+                            payload.append('upload_id', uploadId);
+                            payload.append('chunk_index', String(chunkIndex));
+                            payload.append('total_chunks', String(totalChunks));
+                            payload.append('total_size', String(file.size));
+                            payload.append('original_name', file.name);
+                            try {
+                                partResult = await sendChunk(payload, chunkIndex, totalChunks, completedBytes, file.size, attempt);
+                                break;
+                            } catch (error) {
+                                lastError = error;
+                                if (attempt < 3) {
+                                    setStatus(`Part ${chunkIndex + 1}/${totalChunks} interrupted; retrying… (${attempt}/2)`);
+                                    await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+                                }
+                            }
+                        }
+                        if (!partResult) throw lastError || new Error('The upload could not continue.');
+                        completedBytes = end;
+                        result = partResult;
+                    }
+
+                    return result;
                 }
 
                 async function submit(event) {
