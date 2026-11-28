@@ -66,10 +66,13 @@ final class DubbingController extends Controller
             $result = $this->voice->createDub($stream, $file->extension(), [
                 'target_language' => $validated['target_language'],
                 'source_language' => $validated['source_language'] ?? 'auto',
-                'num_speakers' => (int) ($validated['num_speakers'] ?? 0),
-                'disable_voice_cloning' => $request->boolean('disable_voice_cloning'),
-                'drop_background_audio' => $request->boolean('drop_background_audio'),
-                'async' => $request->boolean('async', true),
+                // OpenRadio receives multipart fields as strings. These values
+                // intentionally use the documented form-data representation so
+                // async jobs are queued instead of being rendered inline.
+                'num_speakers' => (string) ((int) ($validated['num_speakers'] ?? 0)),
+                'disable_voice_cloning' => $request->boolean('disable_voice_cloning') ? 'true' : 'false',
+                'drop_background_audio' => $request->boolean('drop_background_audio') ? 'true' : 'false',
+                'async' => $request->boolean('async', true) ? 'true' : 'false',
             ]);
             $projectId = $this->taskId($result->json('id') ?? $result->json('task_id') ?? $result->json('data.id'));
             if (!$result->successful() || !$projectId) {

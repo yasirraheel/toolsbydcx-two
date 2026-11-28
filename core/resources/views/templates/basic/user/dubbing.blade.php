@@ -216,6 +216,38 @@
                     }
                 }
 
+                function uploadRequest() {
+                    return new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', form.action, true);
+                        xhr.responseType = 'json';
+                        xhr.timeout = 240000;
+                        xhr.withCredentials = true;
+                        xhr.setRequestHeader('Accept', 'application/json');
+                        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                        xhr.upload.addEventListener('progress', (event) => {
+                            if (event.lengthComputable) {
+                                setStatus(`Uploading media… ${Math.round((event.loaded / event.total) * 100)}%`);
+                            }
+                        });
+                        xhr.onload = () => {
+                            let payload = xhr.response;
+                            if (!payload) {
+                                try { payload = JSON.parse(xhr.responseText || '{}'); } catch (error) { payload = {}; }
+                            }
+                            if (xhr.status >= 200 && xhr.status < 300 && payload.success) {
+                                resolve(payload);
+                                return;
+                            }
+                            const validation = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
+                            reject(new Error(validation || payload.message || `The dubbing request failed (${xhr.status}).`));
+                        };
+                        xhr.onerror = () => reject(new Error('The upload connection failed. Please try again.'));
+                        xhr.ontimeout = () => reject(new Error('The provider took too long to accept this file. Please retry once.'));
+                        xhr.send(new FormData(form));
+                    });
+                }
+
                 async function submit(event) {
                     event.preventDefault();
                     const submitButton = form.querySelector('button[type="submit"]');
@@ -225,17 +257,7 @@
                     setStatus('Uploading media…');
                     resetMedia();
                     try {
-                        const response = await fetch(form.action, {
-                            method: 'POST',
-                            credentials: 'same-origin',
-                            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                            body: new FormData(form),
-                        });
-                        const payload = await response.json().catch(() => ({}));
-                        if (!response.ok || !payload.success) {
-                            const validation = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
-                            throw new Error(validation || payload.message || 'The provider could not start your dub.');
-                        }
+                        const payload = await uploadRequest();
                         addHistoryItem(payload.job);
                         if (payload.status_url) {
                             window.history.replaceState({}, '', @json(route('user.tts.dubbing')) + '?job=' + encodeURIComponent(payload.job.id));
