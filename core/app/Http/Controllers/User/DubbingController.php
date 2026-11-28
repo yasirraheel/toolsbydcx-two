@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Client\ConnectionException;
 use App\Services\OpenRadioTtsService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 final class DubbingController extends Controller
@@ -112,6 +113,16 @@ final class DubbingController extends Controller
             return redirect()->route('user.tts.dubbing', ['job' => $projectId]);
         } catch (ConnectionException) {
             $message = 'The provider did not respond. Check its status before resubmitting.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 502);
+            }
+            return back()->withErrors(['media' => $message]);
+        } catch (\Throwable $exception) {
+            Log::error('OpenRadio dubbing request failed unexpectedly.', [
+                'exception' => $exception,
+                'user_id' => $request->user()?->getAuthIdentifier(),
+            ]);
+            $message = 'The dubbing service could not accept this file. Please try again.';
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $message], 502);
             }

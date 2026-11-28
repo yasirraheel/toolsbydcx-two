@@ -230,6 +230,9 @@
                                 setStatus(`Uploading media… ${Math.round((event.loaded / event.total) * 100)}%`);
                             }
                         });
+                        xhr.upload.addEventListener('load', () => {
+                            setStatus('Upload complete. Starting dubbing…');
+                        });
                         xhr.onload = () => {
                             let payload = xhr.response;
                             if (!payload) {
