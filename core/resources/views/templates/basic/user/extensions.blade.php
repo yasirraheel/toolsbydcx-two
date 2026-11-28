@@ -15,7 +15,7 @@
                 </div>
                 <div class="card-body">
                     {{-- Extension 1: ToolsByDcx Social --}}
-                    <div class="product-item">
+                    <div class="dcx-tool-card product-item">
                         <div class="product-item__wrapper flex-grow-1 align-items-center" style="min-width: 0;">
                             <div class="product-item__thumb flex-shrink-0" style="width: 70px; margin-right: 15px;">
                                 <div style="width: 70px; height: 70px; background: rgba(108, 99, 255, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
@@ -47,7 +47,7 @@
                     </div>
 
                     {{-- Extension 2: ToolsByDcx Flow Main --}}
-                    <div class="product-item">
+                    <div class="dcx-tool-card product-item">
                         <div class="product-item__wrapper flex-grow-1 align-items-center" style="min-width: 0;">
                             <div class="product-item__thumb flex-shrink-0" style="width: 70px; margin-right: 15px;">
                                 <div style="width: 70px; height: 70px; background: rgba(124, 58, 237, 0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
@@ -98,7 +98,7 @@
                     </div>
 
                     {{-- Extension 3: ToolsByDcx Flow Guard --}}
-                    <div class="product-item">
+                    <div class="dcx-tool-card product-item">
                         <div class="product-item__wrapper flex-grow-1 align-items-center" style="min-width: 0;">
                             <div class="product-item__thumb flex-shrink-0" style="width: 70px; margin-right: 15px;">
                                 <div style="width: 70px; height: 70px; background: rgba(124, 58, 237, 0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
@@ -123,7 +123,7 @@
                     </div>
 
                     {{-- Kiwi Browser distribution --}}
-                    <div class="product-item">
+                    <div class="dcx-tool-card product-item">
                         <div class="product-item__wrapper flex-grow-1 align-items-center" style="min-width: 0;">
                             <div class="product-item__thumb flex-shrink-0" style="width: 70px; margin-right: 15px;">
                                 <div style="width: 70px; height: 70px; background: rgba(16, 185, 129, 0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">

@@ -118,6 +118,14 @@ Route::middleware('auth')->name('user.')->group(function () {
                 Route::get('/task/{task}', 'task')->middleware('throttle:60,1')->name('task');
             });
 
+            Route::controller(\App\Http\Controllers\User\DubbingController::class)
+                ->prefix('tts/dubbing')->group(function () {
+                    Route::get('/', 'index')->name('tts.dubbing');
+                    Route::post('/', 'store')->middleware('throttle:2,1')->name('tts.dubbing.store');
+                    Route::get('/status', 'status')->middleware('throttle:30,1')->name('tts.dubbing.status');
+                    Route::get('/media/{format}', 'media')->whereIn('format', ['audio', 'video'])->middleware('throttle:60,1')->name('tts.dubbing.media');
+                });
+
             // Server-side AI Music generation proxy (shares the encrypted
             // OpenRadio configuration and assigned TTS access permission).
             Route::controller('MusicController')->prefix('music')->name('music.')->group(function () {
@@ -128,6 +136,23 @@ Route::middleware('auth')->name('user.')->group(function () {
                 Route::get('/task/{generation}', 'task')->middleware('throttle:60,1')->name('task');
                 Route::get('/audio/{generation}', 'audio')->name('audio');
                 Route::delete('/history/{generation}', 'delete')->middleware('throttle:20,1')->name('delete');
+            });
+
+            Route::controller('MusicController')->prefix('sound-effects')->name('sound-effects.')->group(function () {
+                Route::get('/', 'effects')->name('index');
+                Route::post('/generate', 'generateEffect')->middleware('throttle:5,1')->name('generate');
+            });
+
+            Route::controller('MusicController')->prefix('dialogue')->name('dialogue.')->group(function () {
+                Route::get('/', 'dialogue')->name('index');
+                Route::post('/generate', 'generateDialogue')->middleware('throttle:5,1')->name('generate');
+            });
+
+            Route::controller('MusicController')->group(function () {
+                Route::get('/audiobooks', 'audiobooks')->name('audiobooks.index');
+                Route::post('/audiobooks/generate', 'generateChapter')->middleware('throttle:4,1')->name('audiobooks.generate');
+                Route::get('/audio-isolation', 'isolation')->name('isolation.index');
+                Route::post('/audio-isolation/generate', 'isolateAudio')->middleware('throttle:3,1')->name('isolation.generate');
             });
 
             //Profile setting

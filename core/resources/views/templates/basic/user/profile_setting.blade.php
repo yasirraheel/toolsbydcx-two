@@ -65,17 +65,17 @@
                                     @if($assignedAccounts->isNotEmpty() || $flowAccess)
                                         <div class="d-flex flex-wrap gap-2">
                                             @if($flowAccess)
-                                                <span class="badge border p-2 d-inline-flex align-items-center gap-1" style="background-color: hsl(var(--white)/0.08); color: hsl(var(--white)/0.9); font-size: 13px; border-color: hsl(var(--white)/0.15) !important;">
+                                                <span class="dcx-assigned-tool d-inline-flex align-items-center gap-1">
                                                     <i class="las la-bolt text--primary"></i>
                                                     <strong>@lang('Google Flow')</strong>
-                                                    <span class="text-muted" style="color: hsl(var(--white)/0.6) !important;">({{ $flowAccount ? ($flowAccount->label ?: $flowAccount->email) : __('Account assignment pending') }})</span>
+                                                    <span class="dcx-assigned-tool-detail">({{ $flowAccount ? ($flowAccount->label ?: $flowAccount->email) : __('Account assignment pending') }})</span>
                                                 </span>
                                             @endif
                                             @foreach($assignedAccounts as $acc)
-                                                <span class="badge border p-2 d-inline-flex align-items-center gap-1" style="background-color: hsl(var(--white)/0.08); color: hsl(var(--white)/0.9); font-size: 13px; border-color: hsl(var(--white)/0.15) !important;">
+                                                <span class="dcx-assigned-tool d-inline-flex align-items-center gap-1">
                                                     <i class="las la-check-circle text--success"></i>
                                                     <strong>{{ __(@$acc->socialMedia->name) }}</strong>
-                                                    <span class="text-muted" style="color: hsl(var(--white)/0.6) !important;">({{ __($acc->title) }})</span>
+                                                    <span class="dcx-assigned-tool-detail">({{ __($acc->title) }})</span>
                                                 </span>
                                             @endforeach
                                         </div>
@@ -160,4 +160,17 @@
 
     })(jQuery);
 </script>
+@endpush
+
+@push('style')
+<style>
+html[data-theme] body.dcx-member-portal .dcx-assigned-tool {
+    max-width:100%;flex-wrap:wrap;padding:.45rem .65rem;border:1px solid var(--portal-line);
+    border-radius:8px;background:var(--portal-soft);color:var(--portal-text)!important;
+    font-size:.875rem;line-height:1.45;overflow-wrap:anywhere;-webkit-text-fill-color:currentColor!important;
+}
+html[data-theme] body.dcx-member-portal .dcx-assigned-tool strong {color:var(--portal-text)!important}
+html[data-theme] body.dcx-member-portal .dcx-assigned-tool-detail {color:var(--portal-muted)!important}
+html[data-theme] body.dcx-member-portal .dcx-assigned-tool i {color:var(--portal-red)!important}
+</style>
 @endpush

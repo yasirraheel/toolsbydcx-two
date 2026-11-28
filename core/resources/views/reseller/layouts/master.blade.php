@@ -6,8 +6,8 @@
     <title>{{ gs()->siteName($pageTitle ?? 'Reseller Portal') }}</title>
     <script>
         (function () {
-            try { document.documentElement.setAttribute('data-theme', localStorage.getItem('toolsbydcx-theme') === 'light' ? 'light' : 'dark'); }
-            catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+            try { document.documentElement.setAttribute('data-theme', localStorage.getItem('toolsbydcx-theme') === 'dark' ? 'dark' : 'light'); }
+            catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
         })();
     </script>
     <link rel="shortcut icon" type="image/png" href="{{ siteFavicon() }}">

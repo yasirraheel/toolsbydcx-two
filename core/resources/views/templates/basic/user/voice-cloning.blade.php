@@ -84,6 +84,12 @@
 @endpush
 
 @section('content')
+<section class="dcx-voice-intro">
+    <p>Voice workspace</p>
+    <h2>Voice Cloning</h2>
+    <div>Manage your cloned voices and review available options.</div>
+</section>
+
 <div class="dashboard-section dcx-clone-page">
     <div class="dcx-clone-hero">
         <div class="dcx-clone-heading">
@@ -217,4 +223,28 @@
     load();
 }());
 </script>
+@endpush
+
+{{-- dcx-clone-submit-contrast --}}
+@push('style')
+<style>
+html[data-theme] body.dcx-member-portal .dcx-clone-page .dcx-clone-submit,
+html[data-theme] body.dcx-member-portal .dcx-clone-page .dcx-clone-submit * {
+    color:#fff!important;
+    -webkit-text-fill-color:#fff!important;
+}
+html[data-theme] body.dcx-member-portal .dcx-clone-page .dcx-clone-submit:not(:disabled):is(:hover,:focus-visible) {
+    background:#920b20!important;
+    border-color:#920b20!important;
+}
+html[data-theme] body.dcx-member-portal .dcx-clone-page .dcx-clone-cost,
+html[data-theme] body.dcx-member-portal .dcx-clone-page .dcx-clone-cost strong {
+    color:var(--portal-text)!important;
+    -webkit-text-fill-color:var(--portal-text)!important;
+}
+html[data-theme] body.dcx-member-portal .dcx-clone-page :is(.dcx-clone-cost small,.dcx-clone-cost p,.dcx-clone-recorder__hint) {
+    color:var(--portal-muted)!important;
+    -webkit-text-fill-color:var(--portal-muted)!important;
+}
+</style>
 @endpush

@@ -403,6 +403,11 @@ Route::middleware('admin')->group(function () {
     // Frontend
     Route::name('frontend.')->prefix('frontend')->group(function () {
 
+        Route::get('homepage-design', 'HomepageDesignController@edit')->name('homepage-design');
+        Route::get('homepage-design/preview', 'HomepageDesignController@preview')->name('homepage-design.preview');
+        Route::post('homepage-design', 'HomepageDesignController@update')->name('homepage-design.update');
+
+
         Route::controller('FrontendController')->group(function(){
             Route::get('index', 'index')->name('index');
             Route::get('templates', 'templates')->name('templates');

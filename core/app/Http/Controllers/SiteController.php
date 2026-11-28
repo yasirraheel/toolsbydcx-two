@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use App\Models\Page;
 use App\Models\Category;
 use App\Models\Frontend;
+use App\Models\HomepageDesign;
 use App\Models\Language;
 use App\Constants\Status;
 use App\Models\Subscriber;
@@ -150,6 +151,14 @@ class SiteController extends Controller
         $sections = Page::where('tempname',activeTemplate())->where('slug','/')->first();
         $seoContents = @$sections->seo_content;
         $seoImage = @$seoContents->image ? getImage(getFilePath('seo') . '/' . @$seoContents->image, getFileSize('seo')) : null;
+        if (activeTemplateName() === 'basic') {
+            $design = HomepageDesign::settings(HomepageDesign::record());
+            if ($design['published']) {
+                $museHomepage = HomepageDesign::viewData($design, $plans);
+                return view('Template::home-muse', compact('museHomepage', 'seoContents', 'seoImage'));
+            }
+        }
+
         return view('Template::home', compact('pageTitle','plans','sections','seoContents','seoImage'));
     }
 

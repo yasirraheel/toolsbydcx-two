@@ -200,9 +200,36 @@
             "images": {
                 "background_image": {
                     "size": "1920x1025"
+                },
+                "design_artwork": {
+                    "size": "900x1200"
                 }
             },
-            "heading": "text"
+            "heading": "text",
+            "eyebrow": "text",
+            "title": "text",
+            "brand_highlight": "text",
+            "subtitle": "text",
+            "home_label": "text",
+            "username_label": "text",
+            "username_placeholder": "text",
+            "password_label": "text",
+            "password_placeholder": "text",
+            "forgot_label": "text",
+            "remember_label": "text",
+            "submit_label": "text",
+            "google_label": "text",
+            "register_prompt": "text",
+            "register_label": "text",
+            "panel_badge": "text",
+            "panel_heading": "text",
+            "panel_highlight": "text",
+            "voice_badge": "text",
+            "chat_badge": "text",
+            "flow_badge": "text",
+            "credits_badge": "text",
+            "footer_text": "text",
+            "accent_color": "text"
         }
     },
     "register": {

@@ -15,6 +15,12 @@
                         <div class="col-12 m-0">
                             <div class="emptyArea"></div>
                         </div>
+                        <div class="col-md-3 searchItem">
+                            <div class="frontend-section-card">
+                                <h6>Homepage Design</h6>
+                                <a href="{{ route('admin.frontend.homepage-design') }}" class="btn btn--light btn-sm">Edit</a>
+                            </div>
+                        </div>
                         @foreach (getPageSections(true) as $k => $secs)
                             @if ($secs['builder'] && !@$secs['hide_builder'])
                                 <div class="col-md-3 searchItem">

@@ -1,0 +1,304 @@
+{
+  "published": false,
+  "brand": {
+    "name": "ToolsByDCX",
+    "footer": "© ToolsByDCX — Voice Generation aur ChatGPT Plus, ek hi portal se."
+  },
+  "colors": {
+    "accent": "#e30613",
+    "accentDark": "#b3000d"
+  },
+  "order": {
+    "voice": 10,
+    "engines": 20,
+    "how": 30,
+    "voiceplan": 40,
+    "chatgpt": 50,
+    "pricing": 60,
+    "faq": 70,
+    "cta": 80
+  },
+  "visible": {
+    "voice": true,
+    "engines": true,
+    "how": true,
+    "voiceplan": true,
+    "chatgpt": true,
+    "pricing": true,
+    "faq": true,
+    "cta": true
+  },
+  "adminSettings": {
+    "mostPopularPlan": "",
+    "voiceStudioVoice": "Ahmed"
+  },
+  "voice": {
+    "kicker": "AI Voice Studio",
+    "heading": "Turn text into studio-quality voice, in seconds.",
+    "sub": "Write your script, pick a voice you love, and generate natural, ready-to-publish audio — for audiobooks, videos, ads and content. No mic. No studio. No waiting.",
+    "placeholder": "Type your text here… Welcome to ToolsByDCX — where every word gets the perfect voice.",
+    "button": "Generate Voice",
+    "langLabel": "Language",
+    "defaultLanguage": "English",
+    "languages": [
+      "English",
+      "Urdu",
+      "Hindi",
+      "Arabic",
+      "Spanish"
+    ],
+    "badges": [
+      "70+ Languages",
+      "Instant MP3",
+      "No recording needed"
+    ],
+    "voices": [
+      {
+        "name": "Ahmed",
+        "style": "Warm · Narration",
+        "lang": "Urdu",
+        "icon": "",
+        "initials": "AH",
+        "visible": true
+      },
+      {
+        "name": "Fatima",
+        "style": "Soft · Audiobook",
+        "lang": "Urdu",
+        "icon": "",
+        "initials": "FA",
+        "visible": true
+      },
+      {
+        "name": "Arthur",
+        "style": "Deep · Cinematic",
+        "lang": "English",
+        "icon": "",
+        "initials": "AR",
+        "visible": true
+      },
+      {
+        "name": "Elena",
+        "style": "Bright · Commercial",
+        "lang": "English",
+        "icon": "",
+        "initials": "EL",
+        "visible": true
+      },
+      {
+        "name": "Marcus",
+        "style": "Bold · Voice Acting",
+        "lang": "English",
+        "icon": "",
+        "initials": "MA",
+        "visible": true
+      },
+      {
+        "name": "Leo",
+        "style": "Calm · Meditation",
+        "lang": "English",
+        "icon": "",
+        "initials": "LE",
+        "visible": true
+      },
+      {
+        "name": "Sofia",
+        "style": "Warm · Podcast",
+        "lang": "English",
+        "icon": "",
+        "initials": "SO",
+        "visible": false
+      },
+      {
+        "name": "Priya",
+        "style": "Clear · Narration",
+        "lang": "Hindi",
+        "icon": "",
+        "initials": "PR",
+        "visible": false
+      },
+      {
+        "name": "Omar",
+        "style": "Deep · Dubbing",
+        "lang": "Arabic",
+        "icon": "",
+        "initials": "OM",
+        "visible": false
+      },
+      {
+        "name": "Zara",
+        "style": "Energetic · Social Media",
+        "lang": "Urdu",
+        "icon": "",
+        "initials": "ZA",
+        "visible": false
+      }
+    ],
+    "usecases": [
+      {
+        "icon": "book",
+        "image": "",
+        "title": "Audiobooks",
+        "text": "Long stories and books with natural, chapter-ready narration."
+      },
+      {
+        "icon": "leaf",
+        "image": "",
+        "title": "Meditation",
+        "text": "Slow, soft and calming guided voices that actually relax."
+      },
+      {
+        "icon": "mask",
+        "image": "",
+        "title": "Voice Acting",
+        "text": "Expressive character voices for dialogues and scenes."
+      },
+      {
+        "icon": "megaphone",
+        "image": "",
+        "title": "Commercials",
+        "text": "Energetic, crystal-clear voiceovers for ads and promos."
+      }
+    ]
+  },
+  "engines": {
+    "kicker": "Powered By The Best",
+    "heading": "World-class voice engines. One simple studio.",
+    "sub": "Har engine ki apni strength hai — project ke hisaab se choose karein, quality har dafa premium.",
+    "items": [
+      {
+        "icon": "EL",
+        "logo": "elevenlabs",
+        "image": "", "themeMatchedImage": false,
+        "name": "ElevenLabs",
+        "text": "The most realistic AI voices available — real emotion, natural pauses, human-like delivery.",
+        "langs": "70+ Languages",
+        "badge": "Premium",
+        "visible": true
+      },
+      {
+        "icon": "MM",
+        "logo": "minimax",
+        "image": "", "themeMatchedImage": false,
+        "name": "MiniMax",
+        "text": "Fast, clear multilingual generation built for long scripts and daily content at scale.",
+        "langs": "30+ Languages",
+        "badge": "",
+        "visible": true
+      },
+      {
+        "icon": "ME",
+        "logo": "microsoft",
+        "image": "", "themeMatchedImage": false,
+        "name": "Microsoft Edge TTS",
+        "text": "Reliable, natural-sounding voices — a perfect everyday workhorse for creators.",
+        "langs": "46+ Languages",
+        "badge": "",
+        "visible": true
+      },
+      {
+        "icon": "FA",
+        "logo": "fish",
+        "image": "", "themeMatchedImage": false,
+        "name": "Fish Audio",
+        "text": "Flexible custom models and voice cloning for a sound that is uniquely yours.",
+        "langs": "13+ Languages",
+        "badge": "Models",
+        "visible": true
+      }
+    ]
+  },
+  "how": {
+    "heading": "From text to voice in 3 steps",
+    "sub": "Koi technical knowledge nahi chahiye — bas likho, choose karo, generate karo.",
+    "steps": [
+      {
+        "title": "Write your text",
+        "text": "Type or paste your script into the studio — Urdu, English or any supported language."
+      },
+      {
+        "title": "Pick your voice",
+        "text": "Browse voices by style and language, preview them, and choose the perfect fit."
+      },
+      {
+        "title": "Generate & download",
+        "text": "Hit generate, listen to the preview, and download your MP3 — ready to publish."
+      }
+    ]
+  },
+  "voiceplan": {
+    "logo": "voice",
+    "kicker": "Voice Studio Plan",
+    "heading": "Your own Voice Studio. 100K credits included.",
+    "sub": "Full Voice Studio access through the DCX portal — turn any script into studio-quality voice for audiobooks, videos, ads and content. No mic. No studio. No waiting.",
+    "features": [
+      "AI Text-to-Speech",
+      "Realistic AI Voices",
+      "Voice Cloning",
+      "AI Dubbing & Translation"
+    ],
+    "price": "Rs. 800",
+    "per": "/ month",
+    "sideNote": "100K credits included. Portal access is delivered right after payment — start generating in minutes.",
+    "button": "Get Voice Studio",
+    "button2": "Login to Portal",
+    "image": "",
+    "buttonLink": "#sec-pricing",
+    "button2Link": "",
+    "sideButton": "Get Started →",
+    "sideButtonLink": "#sec-pricing"
+  },
+  "chatgpt": {
+    "logo": "openai",
+    "kicker": "ChatGPT Plus",
+    "heading": "Your own ChatGPT Plus. Truly private chats.",
+    "sub": "Full ChatGPT Plus access through the DCX portal — your conversations stay yours. No sharing, no strangers, no compromises.",
+    "features": [
+      "100% private chats — only you can see them",
+      "Instant portal access, no account sharing",
+      "Full access to the latest Plus models",
+      "Works beautifully on mobile & desktop"
+    ],
+    "price": "Rs. 999",
+    "per": "/ month",
+    "sideNote": "Portal login details are delivered right after payment — start in minutes.",
+    "button": "Get Access",
+    "button2": "Login to Portal",
+    "image": "",
+    "buttonLink": "#sec-pricing",
+    "button2Link": "",
+    "sideButton": "Get Started →",
+    "sideButtonLink": "#sec-pricing"
+  },
+  "pricing": {
+    "heading": "Simple, honest pricing",
+    "sub": "Choose the plan that fits — every plan includes full portal access. No hidden charges, ever."
+  },
+  "faq": {
+    "heading": "Frequently asked questions",
+    "items": [
+      {
+        "q": "Are my ChatGPT Plus chats really private?",
+        "a": "Yes — completely. You get your own personal access through the portal, so nobody else can see your conversations."
+      },
+      {
+        "q": "How long does voice generation take?",
+        "a": "Usually just a few seconds. Even long scripts are typically ready in under a minute."
+      },
+      {
+        "q": "How do I get access after payment?",
+        "a": "As soon as payment is confirmed, your portal login details are sent to you and you can start right away."
+      },
+      {
+        "q": "Can I change my plan later?",
+        "a": "Yes, you can upgrade or switch plans anytime through the portal."
+      }
+    ]
+  },
+  "cta": {
+    "heading": "Everything you need. One portal.",
+    "sub": "Voice generation and ChatGPT Plus — premium tools, simple access, honest pricing.",
+    "button": "See Our Pricing Plans",
+    "buttonLink": "#sec-pricing"
+  }
+}

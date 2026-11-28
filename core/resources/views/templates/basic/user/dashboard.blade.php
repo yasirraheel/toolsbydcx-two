@@ -136,11 +136,153 @@
             flex: 1 1 auto;
         }
     }
+
+    body:has(.dcx-user-dashboard) {
+        --dcx-surface: #fff;
+        --dcx-canvas: #f8f7f7;
+        --dcx-ink: #171415;
+        --dcx-muted: #61595c;
+        --dcx-border: #e9e1e3;
+        --dcx-accent: #cd1026;
+        --dcx-soft: #fff1f2;
+        --dcx-grid: #83182b0b;
+    }
+    html[data-theme="dark"] body:has(.dcx-user-dashboard) {
+        --dcx-surface: #151214;
+        --dcx-canvas: #0b090a;
+        --dcx-ink: #fcf6f7;
+        --dcx-muted: #bdb1b5;
+        --dcx-border: #34272c;
+        --dcx-accent: #ff6574;
+        --dcx-soft: #32151b;
+        --dcx-grid: #d6576918;
+    }
+    body:has(.dcx-user-dashboard) .page-wrapper {
+        background: var(--dcx-canvas) !important;
+        color: var(--dcx-ink);
+    }
+    body:has(.dcx-user-dashboard) .sidebar-card-floating,
+    .dcx-user-dashboard .card {
+        background: var(--dcx-surface) !important;
+        border: 1px solid var(--dcx-border) !important;
+        border-radius: 18px !important;
+        color: var(--dcx-ink);
+        box-shadow: 0 8px 24px #24091008;
+    }
+    body:has(.dcx-user-dashboard) .sidebar-card-floating .nav-link {
+        border-radius: 10px;
+    }
+    body:has(.dcx-user-dashboard) .sidebar-card-floating .nav-link.active {
+        background: var(--dcx-soft) !important;
+        color: var(--dcx-accent) !important;
+    }
+    .dcx-user-dashboard .card :is(h2,h3,h4,h5,h6).text-white {
+        color: var(--dcx-ink) !important;
+    }
+    .dcx-user-dashboard .card .text-muted {
+        color: var(--dcx-muted) !important;
+    }
+    .dcx-user-dashboard .dcx-action-primary {
+        background: #c81025 !important;
+        border-color: #c81025 !important;
+        box-shadow: 0 8px 18px #ab122128;
+    }
+    .dcx-user-dashboard .dcx-action-primary:hover,
+    .dcx-user-dashboard .dcx-action-primary:focus-visible {
+        background: #a60b1c !important;
+        box-shadow: 0 8px 18px #ab122138;
+    }
+    .dcx-user-dashboard .dcx-action-success {
+        background: var(--dcx-soft) !important;
+        border-color: var(--dcx-border) !important;
+        color: var(--dcx-accent) !important;
+    }
+    body:has(.dcx-user-dashboard) .sidebar-card-floating .nav-link { white-space: normal !important; min-width: 0; max-width: 100%; padding-inline: .75rem; }
+    body:has(.dcx-user-dashboard) .sidebar-card-floating .nav-link span { min-width: 0; white-space: normal !important; overflow-wrap: anywhere; }
+    body:has(.dcx-user-dashboard) .sidebar-card-floating .nav-link.active :is(i, span) { color: var(--dcx-accent) !important; -webkit-text-fill-color: var(--dcx-accent) !important; }
+    html[data-theme] body:has(#dcx-workspace-title) .page-wrapper .sidebar-card-floating .nav-link.active, html[data-theme] body:has(#dcx-workspace-title) .page-wrapper .sidebar-card-floating .nav-link.active * { color: var(--dcx-accent) !important; -webkit-text-fill-color: var(--dcx-accent) !important; }
+    .dcx-workspace-intro {
+        background: radial-gradient(ellipse at 100% 0%, var(--dcx-soft), transparent 70%),
+                    repeating-linear-gradient(0deg, transparent 0 31px, var(--dcx-grid) 31px 32px),
+                    repeating-linear-gradient(90deg, transparent 0 31px, var(--dcx-grid) 31px 32px), var(--dcx-surface);
+        border: 1px solid var(--dcx-border);
+        border-radius: 22px;
+        padding: clamp(24px, 5vw, 52px);
+        color: var(--dcx-ink);
+    }
+    .dcx-workspace-label {
+        color: var(--dcx-accent);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .13em;
+        font-size: .82rem;
+        margin: 0 0 .65rem;
+    }
+    .dcx-workspace-intro h1 {
+        color: var(--dcx-ink) !important;
+        font-size: clamp(1.85rem, 4.4vw, 3.4rem);
+        line-height: 1.12;
+        letter-spacing: -.045em;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        margin: 0 0 .65rem;
+    }
+    .dcx-workspace-intro h1 span {
+        color: var(--dcx-accent);
+    }
+    .dcx-workspace-description {
+        color: var(--dcx-muted);
+        font-size: 1rem;
+        margin: 0;
+    }
+    html[data-theme] body:has(#dcx-workspace-title) ::selection {
+        background: #bf1024 !important;
+        color: #fff !important;
+        -webkit-text-fill-color: #fff !important;
+    }
+    body:has(#dcx-workspace-title) .page-wrapper > .container-fluid { padding-top: 1rem !important; }
+    body:has(#dcx-workspace-title) div:has(> .dcx-user-dashboard) > .mb-30 { margin-bottom: .75rem !important; }
+    html[data-theme] body:has(#dcx-workspace-title) .page-wrapper .dcx-user-greeting {
+        color: var(--dcx-ink) !important;
+        -webkit-text-fill-color: var(--dcx-ink) !important;
+    }
+    html[data-theme] body:has(#dcx-workspace-title) .page-wrapper .dcx-user-greeting :is(span,i),
+    html[data-theme] body:has(#dcx-workspace-title) .page-wrapper [data-theme-toggle] :is(span,i,svg) {
+        color: var(--dcx-accent) !important;
+        -webkit-text-fill-color: var(--dcx-accent) !important;
+    }
+    html[data-theme] body:has(#dcx-workspace-title) .page-wrapper div:has(> .dcx-user-greeting) > .badge {
+        background: var(--dcx-soft) !important;
+        color: var(--dcx-accent) !important;
+        border-color: var(--dcx-accent) !important;
+    }
+    html[data-theme] .dcx-user-dashboard .dcx-workspace-intro {
+        border-radius: 16px;
+        padding: clamp(16px, 2.4vw, 28px);
+        margin-bottom: 1rem !important;
+    }
+    html[data-theme] .dcx-user-dashboard .dcx-workspace-intro h1 {
+        font-size: clamp(1.4rem, 2.6vw, 2.15rem);
+        margin-bottom: .35rem;
+    }
+    html[data-theme] .dcx-user-dashboard .dcx-workspace-label {
+        color: var(--dcx-accent) !important;
+        margin-bottom: .35rem;
+    }
+    html[data-theme] .dcx-user-dashboard .dcx-workspace-description { font-size: .92rem; }
+    html[data-theme] .dcx-user-dashboard :is(.card a.text--primary, .card .las) {
+        color: var(--dcx-accent) !important;
+    }
 </style>
 @endpush
 
 @section('content')
     <div class="dashboard-section dcx-user-dashboard">
+        <section class="dcx-workspace-intro mb-4" aria-labelledby="dcx-workspace-title">
+            <p class="dcx-workspace-label">@lang('Your workspace')</p>
+            <h1 id="dcx-workspace-title">@lang('Welcome back'), <span>{{ auth()->user()->username }}</span></h1>
+            <p class="dcx-workspace-description">@lang('Manage your subscription, check your access, and find your tools in one place.')</p>
+        </section>
         {{-- Subscription Expiry Calculation --}}
         @php
             $expiryDate = auth()->user()->expires_at ?: auth()->user()->created_at->addDays(30);
@@ -290,7 +432,7 @@
                             <h5 class="text-white mb-0 fw-bold">@lang('Gemini')</h5>
                         </div>
                         <p class="text-muted small mb-3">@lang('Open Gemini using the access assigned to your account.')</p>
-                        <a href="{{ route('user.gemini') }}" target="_blank" rel="noopener" class="btn dcx-dashboard-action dcx-action-warning w-100 fw-bold py-2 mt-auto">
+                        <a href="{{ route('user.gemini') }}" target="_blank" rel="noopener" class="btn dcx-gemini-action dcx-dashboard-action dcx-action-warning w-100 fw-bold py-2 mt-auto">
                             <i class="las la-external-link-alt me-1"></i> @lang('Open Gemini')
                         </a>
                     </div>
@@ -369,7 +511,7 @@
                     </div>
                     <div class="card-body">
                         @if($flowAccess)
-                            <div class="product-item">
+                            <div class="dcx-tool-card product-item">
                                 <div class="product-item__wrapper flex-grow-1 align-items-center" style="min-width: 0;">
                                     <div class="product-item__thumb flex-shrink-0" style="width: 70px; margin-right: 15px;">
                                         <div style="width: 70px; height: 70px; background: rgba(124, 58, 237, 0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
@@ -411,7 +553,7 @@
                         @endif
 
                         @if($user->gemini_access)
-                            <div class="product-item">
+                            <div class="dcx-tool-card product-item">
                                 <div class="product-item__wrapper flex-grow-1 align-items-center" style="min-width: 0;">
                                     <div class="product-item__thumb flex-shrink-0" style="width: 70px; margin-right: 15px;">
                                         <div style="width: 70px; height: 70px; background: rgba(245, 158, 11, 0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
@@ -428,7 +570,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center flex-wrap flex-shrink-0">
-                                    <a href="{{ route('user.gemini') }}" target="_blank" rel="noopener" class="btn btn--warning d-inline-flex align-items-center justify-content-center text-nowrap">
+                                    <a href="{{ route('user.gemini') }}" target="_blank" rel="noopener" class="btn dcx-gemini-action btn--warning d-inline-flex align-items-center justify-content-center text-nowrap">
                                         <i class="las la-external-link-alt me-1"></i> <span class="btn-text">@lang('Open Gemini')</span>
                                     </a>
                                 </div>
@@ -441,7 +583,7 @@
                                     $platformObj = $acc->socialMedia;
                                     $instructions = $platformObj->instructions ?: $acc->instructions;
                                 @endphp
-                                <div class="product-item">
+                                <div class="dcx-tool-card product-item">
                                     <div class="product-item__wrapper flex-grow-1 align-items-center" style="min-width: 0;">
                                         <div class="product-item__thumb flex-shrink-0" style="width: 70px; margin-right: 15px;">
                                             <div style="width: 70px; height: 70px; background: rgba(108, 99, 255, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
@@ -464,12 +606,8 @@
                                             <a href="{{ route('user.extensions') }}" class="btn btn-outline--base social-ext-missing-btn d-inline-flex align-items-center justify-content-center text-nowrap">
                                                 <i class="las la-puzzle-piece me-1"></i> <span class="btn-text">@lang('Extension Required')</span>
                                             </a>
-                                            <button type="button" class="btn btn--base btn-inject-access social-visit-platform-btn d-inline-flex align-items-center justify-content-center text-nowrap" style="display: none !important;" data-platform-id="{{ $acc->social_media_id }}" data-account-id="{{ $acc->id }}">
-                                                <i class="las la-external-link-square-alt me-1"></i> <span class="btn-text">@lang('Visit Platform')</span>
-                                            </button>
-                                            <button type="button" class="btn btn--info btn-copy-cookie d-inline-flex align-items-center justify-content-center text-nowrap" data-platform-id="{{ $acc->social_media_id }}" data-account-id="{{ $acc->id }}">
-                                                <i class="las la-copy me-1"></i> <span class="btn-copy-text">@lang('Copy Cookie')</span>
-                                            </button>
+                                            <span class="text-muted small" role="status">@lang('Quick launch is temporarily unavailable')</span>
+                                            
                                         </div>
                                     </div>
                                 </div>
@@ -489,7 +627,7 @@
                                     $platformCounters[$pId] = ($platformCounters[$pId] ?? 0) + 1;
                                     $accIndexNumber = $platformCounters[$pId];
                                 @endphp
-                                <div class="product-item">
+                                <div class="dcx-tool-card product-item">
                                     <div class="product-item__wrapper flex-grow-1 align-items-center" style="min-width: 0;">
                                         <div class="product-item__thumb flex-shrink-0" style="width: 70px; margin-right: 15px;">
                                             <div style="width: 70px; height: 70px; background: rgba(108, 99, 255, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
@@ -521,13 +659,9 @@
                                                 <a href="{{ route('user.extensions') }}" class="btn btn-outline--base social-ext-missing-btn d-inline-flex align-items-center justify-content-center text-nowrap">
                                                     <i class="las la-puzzle-piece me-1"></i> <span class="btn-text">@lang('Extension Required')</span>
                                                 </a>
-                                                <button type="button" class="btn btn--base btn-inject-access social-visit-platform-btn d-inline-flex align-items-center justify-content-center text-nowrap" style="display: none !important;" data-platform-id="{{ $acc->social_media_id }}" data-account-id="{{ $acc->id }}">
-                                                    <i class="las la-external-link-square-alt me-1"></i> <span class="btn-text">@lang('Visit Platform')</span>
-                                                </button>
+                                                <span class="text-muted small" role="status">@lang('Quick launch is temporarily unavailable')</span>
                                                 @if($isExclusive)
-                                                    <button type="button" class="btn btn--info btn-copy-cookie d-inline-flex align-items-center justify-content-center text-nowrap" data-platform-id="{{ $acc->social_media_id }}" data-account-id="{{ $acc->id }}">
-                                                        <i class="las la-copy me-1"></i> <span class="btn-copy-text">@lang('Copy Cookie')</span>
-                                                    </button>
+                                                    
                                                 @endif
                                             @endif
                                         </div>

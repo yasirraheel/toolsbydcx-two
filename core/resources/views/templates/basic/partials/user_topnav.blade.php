@@ -2,9 +2,10 @@
     <div class="d-flex align-items-center gap-3">
         <a class="navbar-brand me-1" href="{{ route('user.home') }}">
             <img src="{{ siteLogo() }}" alt="{{ gs('site_name') }}" style="max-height: 38px;">
+            <span class="member-wordmark" aria-hidden="true">ToolsBy<b>DCX</b></span>
         </a>
         <div class="d-none d-md-flex align-items-center">
-            <span class="text-white fw-bold">
+            <span class="fw-bold dcx-user-greeting" style="color:var(--dcx-ink, currentColor)">
                 <i class="las la-user-circle text--primary me-1" style="font-size: 18px;"></i>
                 @lang('Hi'), <span class="text--primary">{{ auth()->user()->fullname ?: auth()->user()->username }}</span>
             </span>

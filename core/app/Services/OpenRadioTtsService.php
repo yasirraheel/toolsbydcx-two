@@ -102,13 +102,16 @@ class OpenRadioTtsService
         ];
     }
 
-    public function synthesize(string $text, string $voiceId, ?string $modelId = null, bool $async = false): Response
+    public function synthesize(string $text, string $voiceId, ?string $modelId = null, bool $async = false, float $speed = 1.0): Response
     {
         $payload = [
             'text' => $text,
             'voice_id' => $voiceId,
             'async' => $async,
         ];
+        if ($speed !== 1.0) {
+            $payload['speed'] = $speed;
+        }
         if (filled($modelId)) {
             // OpenRadio's documented field is `model_id` (not `model`).
             $payload['model_id'] = $modelId;
@@ -172,6 +175,23 @@ class OpenRadioTtsService
     public function deleteVoiceClone(string $clone): Response
     {
         return $this->client()->delete($this->url('voice-clones/' . rawurlencode($clone)));
+    }
+
+    public function createDub($stream, string $extension, array $options): Response
+    {
+        return $this->multipartClient()->timeout(100)
+            ->attach('file', $stream, 'source.' . $extension)
+            ->post($this->url('dubbing'), $options);
+    }
+
+    public function dubbedMedia(string $task, string $format, ?string $range): Response
+    {
+        $client = $this->client()->accept('*/*')->withOptions(['stream' => true]);
+        if ($range) {
+            $client = $client->withHeader('Range', $range);
+        }
+
+        return $client->get($this->url("tasks/{$task}/{$format}"));
     }
 
     private function client()

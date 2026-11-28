@@ -344,6 +344,7 @@ class TextToSpeechController extends Controller
             'voice_id' => ['nullable', 'string', 'max:160'],
             'model' => ['nullable', 'string', 'in:eleven_v4,eleven_v4_turbo,eleven_v3,eleven_turbo_v2_5'],
             'model_id' => ['nullable', 'string', 'in:eleven_multilingual_v2,eleven_turbo_v2_5,eleven_v3'],
+            'speed' => ['nullable', 'numeric', 'between:0.5,1.5'],
         ]);
 
         $voiceId = trim((string) ($validated['voice_id'] ?? ''));
@@ -371,7 +372,7 @@ class TextToSpeechController extends Controller
             // because even a sub-5,000-character script can exceed the HTTP
             // timeout when rendered with a premium or cloned voice.
             $isLongForm = mb_strlen($text) > 2000;
-            $upstream = $this->tts->synthesize($text, $voiceId, $modelId, $isLongForm);
+            $upstream = $this->tts->synthesize($text, $voiceId, $modelId, $isLongForm, (float) ($validated['speed'] ?? 1.0));
             if ($upstream->successful() && str_starts_with(strtolower((string) $upstream->header('Content-Type')), 'audio/')) {
                 return $this->saveAudio($request->user(), $text, $voiceId, $upstream->body(), (string) $upstream->header('Content-Type'));
             }

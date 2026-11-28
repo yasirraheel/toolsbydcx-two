@@ -4,73 +4,128 @@
 
 <div class="dcx-homepage">
 
-{{-- =========================================================================
-     1. HERO SECTION
-========================================================================= --}}
-<section class="hero-section position-relative overflow-hidden py-5 py-lg-6" style="background: radial-gradient(circle at 50% -20%, rgba(99, 102, 241, 0.22) 0%, rgba(11, 15, 25, 1) 70%); min-height: 85vh; display: flex; align-items: center;">
-    {{-- Ambient Background Elements --}}
-    <div class="position-absolute top-0 start-50 translate-middle-x pointer-events-none" style="width: 800px; height: 400px; background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%); filter: blur(60px); z-index: 0;"></div>
-
-    <div class="container position-relative" style="z-index: 1;">
-        <div class="row justify-content-center text-center">
-            <div class="col-lg-10 col-xl-9">
-                {{-- Floating Pill Badge --}}
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-4 scroll-reveal" style="background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.3); box-shadow: 0 4px 20px rgba(99, 102, 241, 0.15);">
-                    <span class="badge bg-primary bg-opacity-75 rounded-pill px-2 py-0.5" style="font-size: 11px; font-weight: 700; letter-spacing: 0.5px;">NEW</span>
-                    <span class="text-white small fw-medium" style="font-size: 13px;">@lang('Enterprise Cloud & AI Workspace Access')</span>
-                    <i class="las la-arrow-right text-primary" style="font-size: 12px;"></i>
-                </div>
-
-                {{-- Grand Headline --}}
-                <h1 class="display-4 fw-bolder text-white mb-3 scroll-reveal" style="letter-spacing: -0.02em; line-height: 1.15; font-size: clamp(2.3rem, 5vw, 3.8rem);">
-                    @lang('Direct, One-Click Access To') <br>
-                    <span class="text-gradient-primary">@lang('Premium Cloud & AI Tools')</span>
-                </h1>
-
-                {{-- Subtitle --}}
-                <p class="lead text-muted mx-auto mb-4 scroll-reveal" style="max-width: 720px; font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.6; color: #94a3b8 !important;">
-                    @lang('Eliminate session timeouts, OTP roadblocks, and shared credentials. ToolsByDcx delivers verified enterprise sessions directly into your browser with zero interruptions.')
-                </p>
-
-                {{-- Call To Action Buttons --}}
-                <div class="d-flex justify-content-center align-items-center flex-wrap gap-3 mb-5 scroll-reveal">
-                    <a href="#pricing-plans" class="btn btn-primary btn-lg d-inline-flex align-items-center gap-2 px-4 py-3 fw-bold rounded-pill shadow-primary" style="font-size: 16px;">
-                        <span>@lang('Explore Pricing Plans')</span>
-                        <i class="las la-arrow-down fs-5"></i>
-                    </a>
-                </div>
-
-                {{-- Trust Stats Bar --}}
-                <div class="row g-3 justify-content-center pt-3 border-top border-secondary border-opacity-10 scroll-reveal">
-                    <div class="col-6 col-md-3">
-                        <div class="d-flex align-items-center justify-content-center gap-2 text-white-50">
-                            <i class="las la-shield-alt text-success fs-4"></i>
-                            <span class="small fw-semibold text-white">@lang('99.9% Uptime Guarantee')</span>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="d-flex align-items-center justify-content-center gap-2 text-white-50">
-                            <i class="las la-bolt text-warning fs-4"></i>
-                            <span class="small fw-semibold text-white">@lang('Instant Session Sync')</span>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="d-flex align-items-center justify-content-center gap-2 text-white-50">
-                            <i class="las la-lock text-primary fs-4"></i>
-                            <span class="small fw-semibold text-white">@lang('Zero Shared Passwords')</span>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="d-flex align-items-center justify-content-center gap-2 text-white-50">
-                            <i class="las la-globe text-info fs-4"></i>
-                            <span class="small fw-semibold text-white">@lang('Chrome, Edge & Kiwi Browser')</span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
+{{-- 1. HERO SECTION - VOICE STUDIO --}}
+<section class="dcx-voice-hero">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+.dcx-voice-hero{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#ffffff;color:#0b0f19;padding:64px 0 56px}.dcx-voice-hero h1{font-family:"Sora","Plus Jakarta Sans",sans-serif}.dcx-hero-badge{display:inline-flex;align-items:center;gap:8px;background:#0b0f19;color:#fff;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.dcx-hero-badge b{background:#e11d2e;color:#fff;border-radius:999px;padding:2px 8px}.dcx-voice-hero h1{font-size:clamp(32px,4.6vw,54px);line-height:1.08;font-weight:800;margin:20px 0 14px;letter-spacing:-.02em}.dcx-voice-hero h1 span{color:#e11d2e}.dcx-hero-sub{max-width:720px;margin:0 auto 30px;color:#5b6472;font-size:17px;line-height:1.65}
+.dcx-voice-studio{max-width:1020px;margin:0 auto;background:#fff;border:1px solid #e6e8ee;border-radius:20px;box-shadow:0 24px 60px rgba(11,15,25,.10);padding:26px;text-align:left}.dcx-voice-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px}@media(max-width:768px){.dcx-voice-grid{grid-template-columns:1fr}}label.dcx-field-label{display:block;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}.dcx-voice-studio textarea{width:100%;min-height:190px;border:1px solid #dfe3ea;border-radius:14px;padding:14px 16px;font-family:inherit;font-size:15px;line-height:1.6;color:#0b0f19;background:#f8f9fb;resize:vertical}.dcx-voice-studio textarea:focus{outline:2px solid #e11d2e;border-color:#e11d2e;background:#fff}.dcx-voice-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}.dcx-voice-meta select{border:1px solid #dfe3ea;border-radius:10px;padding:8px 10px;font-family:inherit;font-weight:600;font-size:14px;background:#fff;color:#0b0f19 !important}.dcx-voice-meta small{color:#6b7280;font-weight:600}
+.dcx-voice-list{display:flex;flex-direction:column;gap:10px}.dcx-voice{display:flex;align-items:center;gap:12px;border:1px solid #e6e8ee;border-radius:14px;padding:11px 14px;cursor:pointer;background:#fff}.dcx-voice:hover{border-color:#e11d2e}.dcx-voice input{accent-color:#e11d2e}.dcx-voice:has(input:checked){border-color:#e11d2e;box-shadow:0 0 0 3px rgba(225,29,46,.14);background:#fff5f5}.dcx-voice-avatar{width:40px;height:40px;border-radius:50%;background:#0b0f19;color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Sora",sans-serif;font-weight:800;flex-shrink:0}.dcx-voice:has(input:checked) .dcx-voice-avatar{background:#e11d2e}.dcx-voice strong{display:block;font-size:15px}.dcx-voice small{color:#6b7280;font-size:13px}.dcx-voice .dcx-voice-tag{margin-left:auto;background:#0b0f19;color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px}
+.dcx-voice-generate{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:22px;background:#e11d2e;color:#fff;border:none;border-radius:14px;padding:17px 24px;font-family:"Sora",sans-serif;font-size:18px;font-weight:700;text-decoration:none;box-shadow:0 12px 30px rgba(225,29,46,.35)}.dcx-voice-generate:hover{background:#b91426}.dcx-voice-note{text-align:center;color:#6b7280;font-size:13px;margin:12px 0 0}.dcx-voice-trust{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:26px;color:#5b6472;font-weight:700;font-size:14px}.dcx-voice-trust span b{color:#e11d2e}
+html[data-theme="dark"] .dcx-voice-hero{background:#0b0f19;color:#f8fafc}html[data-theme="dark"] .dcx-voice-hero .dcx-hero-sub,html[data-theme="dark"] .dcx-voice-note,html[data-theme="dark"] .dcx-voice-trust{color:#aab2c0}html[data-theme="dark"] .dcx-voice-studio{background:#111827;border-color:#263144;box-shadow:0 24px 60px rgba(0,0,0,.5)}html[data-theme="dark"] .dcx-voice-studio textarea{background:#0b0f19;border-color:#263144;color:#f8fafc}html[data-theme="dark"] .dcx-voice-studio textarea:focus{background:#111827}html[data-theme="dark"] .dcx-voice-meta select{background:#111827;border-color:#263144;color:#f8fafc !important}html[data-theme="dark"] .dcx-voice{background:#0b0f19;border-color:#263144}html[data-theme="dark"] .dcx-voice:has(input:checked){background:#2a1215}html[data-theme="dark"] .dcx-voice small,html[data-theme="dark"] .dcx-voice-meta small{color:#9aa3b2}html[data-theme="dark"] .dcx-voice-hero .dcx-hero-badge{background:#f8fafc;color:#0b0f19}
+</style>
+<div class="container position-relative" style="z-index:1"><div class="text-center">
+<span class="dcx-hero-badge"><b>NEW</b> Voice Studio &bull; AI Text-to-Speech</span>
+<h1>Turn Text Into <span>Natural, Human-Like Voice</span></h1>
+<p class="dcx-hero-sub">Type your script, pick a voice, and generate studio-quality speech in seconds. Realistic AI voices, voice cloning and a professional voice library &mdash; right inside ToolsByDcx.</p></div>
+<div class="dcx-voice-studio"><div class="dcx-voice-grid"><div>
+<label class="dcx-field-label" for="dcx-voice-text">Your text</label>
+<textarea id="dcx-voice-text" maxlength="500" placeholder="Type or paste your script here...">Welcome to ToolsByDcx &mdash; your all-in-one AI workspace.</textarea>
+<div class="dcx-voice-meta"><select id="dcx-voice-lang" aria-label="Language" style="min-width:160px;color:#0b0f19;background-color:#ffffff;-webkit-appearance:menulist;appearance:menulist"><option value="en-US" selected>English</option></select><small id="dcx-voice-count">0 / 500 characters</small></div></div>
+<div><label class="dcx-field-label">Choose a voice</label><div class="dcx-voice-list">
+<label class="dcx-voice"><input type="radio" name="dcx_voice" value="ahmed" checked><span class="dcx-voice-avatar">A</span><span><strong>Ahmed</strong><small>Male • Warm • US</small></span><span class="dcx-voice-tag">POPULAR</span></label>
+<label class="dcx-voice"><input type="radio" name="dcx_voice" value="fatima"><span class="dcx-voice-avatar">F</span><span><strong>Fatima</strong><small>Female • Bright • US</small></span><span class="dcx-voice-tag">NARRATION</span></label>
+<label class="dcx-voice"><input type="radio" name="dcx_voice" value="arthur"><span class="dcx-voice-avatar">A</span><span><strong>Arthur</strong><small>Male • Deep • UK</small></span><span class="dcx-voice-tag">ADS</span></label>
+<label class="dcx-voice"><input type="radio" name="dcx_voice" value="elena"><span class="dcx-voice-avatar">E</span><span><strong>Elena</strong><small>Female • Calm • US</small></span><span class="dcx-voice-tag">CONVERSATIONAL</span></label>
+<label class="dcx-voice"><input type="radio" name="dcx_voice" value="marcus"><span class="dcx-voice-avatar">M</span><span><strong>Marcus</strong><small>Male • Friendly • AUDIOBOOK</span></label>
+<label class="dcx-voice"><input type="radio" name="dcx_voice" value="leo"><span class="dcx-voice-avatar">L</span><span><strong>Leo</strong><small>Male &bull; Energetic &bull; UK</small></span><span class="dcx-voice-tag">YOUTUBE</span></label>
+</div></div></div>
+<button type="button" id="dcx-voice-generate" class="dcx-voice-generate">&#9654; Generate Voice</button>
+<p id="dcx-voice-preview" class="dcx-voice-note" role="status">Preview plays in your browser. Sign in to generate and download full audio.</p>
+<p class="dcx-voice-note">Sign in to generate &mdash; Voice Studio Starter from Rs.800 / month. No credit card needed to try.</p></div>
+<div class="dcx-voice-trust"><span><b>&#10003;</b> 99.9% Uptime Guarantee</span><span><b>&#10003;</b> Instant Session Sync</span><span><b>&#10003;</b> Zero Shared Passwords</span><span><b>&#10003;</b> Chrome, Edge &amp; Kiwi Browser</span></div></div>
+<script>(function(){var t=document.getElementById("dcx-voice-text"),c=document.getElementById("dcx-voice-count");if(!t||!c)return;var u=function(){c.textContent=t.value.length+" / 500 characters";};t.addEventListener("input",u);u();})();</script>
+</section>
+<script>(function(){var b=document.getElementById("dcx-voice-generate");
+var t=document.getElementById("dcx-voice-text");
+var p=document.getElementById("dcx-voice-preview");
+if(b==null||t==null)return;
+b.addEventListener("click",function(){
+var x=(t.value||"").trim()||"Hello, this is a preview of your voice from ToolsByDcx Voice Studio.";
+var v=document.querySelector("input[name=dcx_voice]:checked");
+var n=v?v.value:"ahmed";
+if(("speechSynthesis" in window)==false){if(p)p.textContent="Preview is not supported in this browser.";return;}
+window.speechSynthesis.cancel();
+var s=new SpeechSynthesisUtterance(x);s.lang="en-US";
+var vs=window.speechSynthesis.getVoices();
+var k=vs.find(function(z){return z.lang&&z.lang.toLowerCase().indexOf("en")===0;});
+if(k)s.voice=k;
+if(p)p.textContent="Playing preview: "+n+" - English";
+b.textContent="Playing preview...";
+s.onend=function(){b.innerHTML="&#9654; Generate Voice";if(p)p.textContent="Preview finished. Sign in to generate and download full audio.";};
+window.speechSynthesis.speak(s);});})();</script>
+{{-- ============================================================
+   2A. POWERED BY - VOICE ENGINES (added 2026-11-28, Step 2)
+   Placed after the Voice Studio hero and before How It Works.
+   ============================================================ --}}
+<style>
+.dcx-powered{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#f8fafc;color:#0b0f19;padding:56px 0 64px}
+.dcx-powered-inner{max-width:1140px;margin:0 auto;padding:0 20px}
+.dcx-powered-eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#e11d48;background:#ffe4e6;border:1px solid #fecdd3;padding:7px 14px;border-radius:999px;margin-bottom:16px}
+.dcx-powered h2{font-family:"Sora",sans-serif;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.15;margin:0 0 12px;color:#0b0f19}
+.dcx-powered-sub{font-size:17px;line-height:1.65;color:#475569;max-width:720px;margin:0 auto 36px}
+.dcx-powered-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;text-align:left}
+.dcx-powered-card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:24px 22px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.dcx-powered-card:hover{transform:translateY(-4px);border-color:#e11d48;box-shadow:0 16px 32px rgba(11,15,25,.10)}
+.dcx-powered-logo{width:56px;height:56px;border-radius:14px;background:#fff;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center;margin-bottom:16px;overflow:hidden}
+.dcx-powered-logo img{width:36px;height:36px;object-fit:contain;display:block}
+.dcx-powered-fallback{display:none;width:100%;height:100%;align-items:center;justify-content:center;font-family:"Sora",sans-serif;font-size:24px;font-weight:800;color:#e11d48}
+.dcx-powered-card h3{font-family:"Sora",sans-serif;font-size:18px;font-weight:700;margin:0 0 4px;color:#0b0f19}
+.dcx-powered-tag{font-size:13px;font-weight:700;color:#e11d48;margin:0 0 8px}
+.dcx-powered-lang{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;color:#0b0f19;background:#f1f5f9;border:1px solid #e2e8f0;padding:5px 10px;border-radius:999px;margin-bottom:12px}
+.dcx-powered-desc{font-size:14px;line-height:1.6;color:#475569;margin:0}
+.dcx-powered-premium{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#e11d48;padding:4px 9px;border-radius:999px;margin-left:8px;vertical-align:middle}
+.dcx-powered-note{font-size:14px;color:#64748b;margin:32px 0 0}
+.dcx-powered-note a{color:#e11d48;font-weight:700;text-decoration:none}
+.dcx-powered-note a:hover{text-decoration:underline}
+@media(max-width:991px){.dcx-powered-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:575px){.dcx-powered-grid{grid-template-columns:1fr}.dcx-powered{padding:44px 0 52px}}
+html[data-theme="dark"] .dcx-powered{background:#0f172a;color:#f8fafc}
+html[data-theme="dark"] .dcx-powered h2,html[data-theme="dark"] .dcx-powered-card h3{color:#f8fafc}
+html[data-theme="dark"] .dcx-powered-sub,html[data-theme="dark"] .dcx-powered-desc{color:#cbd5e1}
+html[data-theme="dark"] .dcx-powered-card{background:#151b2d;border-color:#263146}
+html[data-theme="dark"] .dcx-powered-card:hover{border-color:#e11d48;box-shadow:0 16px 32px rgba(0,0,0,.45)}
+html[data-theme="dark"] .dcx-powered-lang{color:#f8fafc;background:#1e293b;border-color:#334155}
+html[data-theme="dark"] .dcx-powered-note{color:#94a3b8}
+html[data-theme="dark"] .dcx-powered-eyebrow{background:rgba(225,29,72,.15);border-color:rgba(225,29,72,.4)}
+</style>
+<section class="dcx-powered" aria-label="Powered by voice engines">
+  <div class="dcx-powered-inner text-center">
+    <span class="dcx-powered-eyebrow">Powered By</span>
+    <h2>Powered by world-class voice engines</h2>
+    <p class="dcx-powered-sub">Four leading AI voice engines &mdash; one simple workspace. Studio-quality speech in 70+ languages, with no extra setup.</p>
+    <div class="dcx-powered-grid">
+      <article class="dcx-powered-card">
+        <div class="dcx-powered-logo"><img src="https://toolsbydcx.com/images/voice-engines/elevenlabs.svg" alt="ElevenLabs logo" onerror="this.remove();this.nextElementSibling.style.display='flex'"><span class="dcx-powered-fallback">E</span></div>
+        <h3>ElevenLabs<span class="dcx-powered-premium">Premium</span></h3>
+        <p class="dcx-powered-tag">Ultra-Realistic</p>
+        <span class="dcx-powered-lang">70+ languages</span>
+        <p class="dcx-powered-desc">Ultra-realistic, human-like voices with emotion, tone and pacing that sound truly natural.</p>
+      </article>
+      <article class="dcx-powered-card">
+        <div class="dcx-powered-logo"><img src="https://toolsbydcx.com/images/voice-engines/minimax.svg" alt="MiniMax logo" onerror="this.remove();this.nextElementSibling.style.display='flex'"><span class="dcx-powered-fallback">M</span></div>
+        <h3>MiniMax</h3>
+        <p class="dcx-powered-tag">Multilingual</p>
+        <span class="dcx-powered-lang">30+ languages</span>
+        <p class="dcx-powered-desc">Natural multilingual voices for narration, video and global content in 30+ languages.</p>
+      </article>
+      <article class="dcx-powered-card">
+        <div class="dcx-powered-logo"><img src="https://toolsbydcx.com/images/voice-engines/microsoft-edge.svg" alt="Microsoft Edge logo" onerror="this.remove();this.nextElementSibling.style.display='flex'"><span class="dcx-powered-fallback">E</span></div>
+        <h3>Microsoft Edge TTS</h3>
+        <p class="dcx-powered-tag">Clear &amp; Reliable</p>
+        <span class="dcx-powered-lang">46+ languages</span>
+        <p class="dcx-powered-desc">Fast, clear and reliable text-to-speech from Microsoft Edge, in 46+ languages.</p>
+      </article>
+      <article class="dcx-powered-card">
+        <div class="dcx-powered-logo"><img src="https://toolsbydcx.com/images/voice-engines/fish-audio.svg" alt="Fish Audio logo" onerror="this.remove();this.nextElementSibling.style.display='flex'"><span class="dcx-powered-fallback">F</span></div>
+        <h3>Fish Audio</h3>
+        <p class="dcx-powered-tag">Models</p>
+        <span class="dcx-powered-lang">13+ languages</span>
+        <p class="dcx-powered-desc">Expressive AI voice models for lifelike speech, characters and creators in 13+ languages.</p>
+      </article>
     </div>
+    <p class="dcx-powered-note">All four engines are included in <a href="{{ url("user/login") }}">Voice Studio</a> &mdash; pick a voice, paste your script and generate.</p>
+  </div>
 </section>
 
 {{-- =========================================================================
@@ -132,6 +187,16 @@
     </div>
 </section>
 
+{{-- 2B. CHATGPT PLUS (added 2026-11-28) | Placed after How It Works and before Pricing. --}}
+<style>.dcx-gpt-section{background:#ffffff;color:#0b0f19;font-family:"Plus Jakarta Sans",system-ui,sans-serif}.dcx-gpt-section h2{font-family:"Sora",sans-serif;font-size:clamp(30px,4vw,44px);line-height:1.12;font-weight:800;color:#0b0f19;margin:20px 0 16px}.dcx-gpt-badge{display:inline-flex;align-items:center;background:#e11d48;color:#ffffff;font-family:"Sora",sans-serif;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:8px 16px;border-radius:999px}.dcx-gpt-intro{font-size:18px;line-height:1.65;color:#475569;margin:0 0 28px}.dcx-gpt-benefits{list-style:none;margin:0 0 28px;padding:0;display:flex;flex-direction:column;gap:14px}.dcx-gpt-benefits li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.55;color:#0f172a}.dcx-gpt-check{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#ffe4e6;color:#e11d48;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;line-height:1}
+.dcx-gpt-price{display:flex;align-items:baseline;gap:8px;margin:0 0 28px}.dcx-gpt-price strong{font-family:"Sora",sans-serif;font-size:clamp(34px,4vw,44px);line-height:1;color:#0b0f19}.dcx-gpt-price span{font-size:18px;color:#64748b}.dcx-gpt-actions{display:flex;gap:14px;flex-wrap:wrap}.dcx-gpt-btn-primary{display:inline-flex;align-items:center;justify-content:center;background:#e11d48;color:#ffffff;font-family:"Sora",sans-serif;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px;text-decoration:none}.dcx-gpt-btn-primary:hover{background:#be123c;color:#ffffff}.dcx-gpt-btn-outline{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#0b0f19;font-family:"Sora",sans-serif;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px;border:2px solid #0b0f19;text-decoration:none}.dcx-gpt-btn-outline:hover{background:#0b0f19;color:#ffffff}
+.dcx-gpt-panel{background:#000000;color:#ffffff;border:1px solid #1f2937;border-radius:20px;padding:32px;box-shadow:0 24px 60px rgba(11,15,25,.35)}.dcx-gpt-panel-logo{display:flex;align-items:center;gap:12px;margin-bottom:24px}.dcx-gpt-panel-logo img{width:40px;height:40px;display:block}.dcx-gpt-panel-logo span{font-family:"Sora",sans-serif;font-size:20px;font-weight:700}.dcx-gpt-chat{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}.dcx-gpt-bubble{border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.55}.dcx-gpt-bubble-user{align-self:flex-end;background:#e11d48;color:#ffffff;border-bottom-right-radius:4px;max-width:85%}.dcx-gpt-bubble-assistant{align-self:flex-start;background:#1f2937;color:#f8fafc;border-bottom-left-radius:4px;max-width:90%}.dcx-gpt-typing{display:flex;gap:5px;align-items:center;padding:6px 2px}.dcx-gpt-typing i{width:7px;height:7px;border-radius:50%;background:#94a3b8;display:block}.dcx-gpt-panel-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #1f2937;padding-top:20px}.dcx-gpt-panel-foot strong{font-family:"Sora",sans-serif;font-size:16px}.dcx-gpt-panel-foot span{color:#94a3b8;font-size:14px}.dcx-gpt-mini{display:inline-flex;align-items:center;justify-content:center;background:#e11d48;color:#ffffff;font-family:"Sora",sans-serif;font-weight:700;font-size:14px;padding:10px 20px;border-radius:999px;text-decoration:none;white-space:nowrap}.dcx-gpt-mini:hover{background:#be123c;color:#ffffff}
+html[data-theme="dark"] .dcx-gpt-section{background:#0b0f19;color:#f8fafc}html[data-theme="dark"] .dcx-gpt-section h2,html[data-theme="dark"] .dcx-gpt-benefits li,html[data-theme="dark"] .dcx-gpt-price strong{color:#f8fafc}html[data-theme="dark"] .dcx-gpt-intro,html[data-theme="dark"] .dcx-gpt-price span{color:#cbd5e1}html[data-theme="dark"] .dcx-gpt-btn-outline{color:#f8fafc;border-color:#f8fafc}html[data-theme="dark"] .dcx-gpt-btn-outline:hover{background:#f8fafc;color:#0b0f19}</style>
+<section class="dcx-gpt-section py-6 py-lg-7 position-relative" aria-label="ChatGPT Plus"><div class="container"><div class="row align-items-center g-4 g-lg-5"><div class="col-12 col-lg-6"><span class="dcx-gpt-badge">ChatGPT Plus</span><h2>ChatGPT Plus, Private and Ready to Use</h2><p class="dcx-gpt-intro">Get your own private ChatGPT Plus access through the ToolsByDcx portal. No account sharing, no waiting — sign in and start chatting with GPT's most powerful model right away.</p>
+<ul class="dcx-gpt-benefits"><li><span class="dcx-gpt-check">✓</span><span>Private chats — your conversations stay yours, always.</span></li><li><span class="dcx-gpt-check">✓</span><span>Portal access — sign in once and use ChatGPT Plus instantly.</span></li><li><span class="dcx-gpt-check">✓</span><span>No account sharing — your own private access, never a shared login.</span></li><li><span class="dcx-gpt-check">✓</span><span>Full Plus features — GPT's most powerful model, faster replies and priority access.</span></li></ul>
+<p class="dcx-gpt-price"><strong>Rs.999</strong><span>/month</span></p><div class="dcx-gpt-actions"><a href="#pricing-plans" class="dcx-gpt-btn-primary">Get ChatGPT Plus</a><a href="https://toolsbydcx.com/user/login" class="dcx-gpt-btn-outline">Login to Portal</a></div></div>
+<div class="col-12 col-lg-6"><div class="dcx-gpt-panel"><div class="dcx-gpt-panel-logo"><img src="https://toolsbydcx.com/images/chatgpt-plus/openai-white.svg" alt="OpenAI logo" width="40" height="40"><span>ChatGPT Plus</span></div><div class="dcx-gpt-chat"><div class="dcx-gpt-bubble dcx-gpt-bubble-user">Write a product launch email for my new app</div><div class="dcx-gpt-bubble dcx-gpt-bubble-assistant">Here is a draft you can send today…</div><div class="dcx-gpt-typing" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="dcx-gpt-panel-foot"><div><strong>ChatGPT Plus</strong><br><span>Rs.999/month</span></div><a href="#pricing-plans" class="dcx-gpt-mini">Get Started</a></div></div></div>
+</div></div></section>
 {{-- =========================================================================
      3. DYNAMIC SUBSCRIPTION PLANS (FROM ADMIN)
 ========================================================================= --}}

@@ -16,6 +16,8 @@
             button.setAttribute('aria-pressed', isLight ? 'true' : 'false');
             button.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
             button.setAttribute('title', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+            if (button.hasAttribute('data-bs-original-title')) button.setAttribute('data-bs-original-title', button.getAttribute('aria-label'));
+            if (button.hasAttribute('data-original-title')) button.setAttribute('data-original-title', button.getAttribute('aria-label'));
             if (icon) {
                 icon.classList.toggle('la-sun', !isLight);
                 icon.classList.toggle('la-moon', isLight);

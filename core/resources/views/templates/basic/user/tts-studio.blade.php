@@ -198,6 +198,12 @@
 @endpush
 
 @section('content')
+<section class="dcx-voice-intro">
+    <p>Voice workspace</p>
+    <h2>Text to Speech</h2>
+    <div>Write your script, choose a voice, and generate audio.</div>
+</section>
+
 <div class="dcx-tts-studio">
     <header class="studio-head"><h1>Speech Synthesis</h1><span id="studio-provider-badge" class="studio-provider-badge"><i class="las la-spinner la-spin"></i> Loading</span></header>
     @if(!$configured)
@@ -220,6 +226,17 @@
                     <label class="studio-label">Platform</label><div id="studio-providers" class="studio-providers"><span style="color:#97a1af;font-size:11px">Loading platforms…</span></div>
                     <div id="studio-model-field" class="studio-field" hidden><div class="studio-field__top"><label class="studio-label" for="studio-model-value" style="margin:0">Model</label><button type="button" id="studio-model-reset"><i class="las la-undo"></i> Reset Value</button></div><select id="studio-model-value" class="studio-select" aria-label="Model"></select><small id="studio-model-note" class="studio-model-note"></small></div>
                     <div class="studio-field"><div class="studio-field__top"><label class="studio-label" for="studio-voice-picker" style="margin:0">Voice</label><button type="button" id="studio-voice-reset"><i class="las la-undo"></i> Reset</button></div><input type="hidden" id="studio-voice" value=""><button type="button" id="studio-voice-picker" class="studio-voice-picker" aria-haspopup="dialog" aria-controls="studio-voice-modal" disabled><span class="studio-voice-picker__copy"><strong>Loading voices…</strong><small>Browse the Voice Library</small></span><i class="las la-angle-down"></i></button><div id="studio-voice-meta" class="studio-voice-meta"></div><a class="studio-library-link" href="{{ route('user.tts.library') }}"><i class="las la-list"></i> Open full Voice Library</a></div>
+                    <div class="studio-field">
+                        <div class="studio-field__top">
+                            <span class="studio-label">@lang('Voice Settings')</span>
+                            <button type="button" id="studio-speed-reset"><i class="las la-undo"></i> @lang('Reset')</button>
+                        </div>
+                        <div class="studio-field__top">
+                            <label for="studio-speed">@lang('Speed')</label>
+                            <output id="studio-speed-value" for="studio-speed">1.00×</output>
+                        </div>
+                        <input id="studio-speed" type="range" min="0.5" max="1.5" step="0.05" value="1" style="width:100%;accent-color:#bf0c2b">
+                    </div>
                 </div></div>
                 <div class="studio-pane" data-studio-pane="history"><div id="studio-history" class="studio-history"><div class="studio-history__loading"><i class="las la-spinner la-spin"></i> Loading history…</div></div></div>
             </aside>
@@ -325,11 +342,15 @@
     const findTask = payload => payload?.task_id || payload?.taskId || payload?.id || payload?.task?.id || payload?.data?.task_id || payload?.data?.taskId || payload?.data?.id || '';
     const findAudio = payload => payload?.audio_url || payload?.audioUrl || payload?.url || payload?.data?.audio_url || payload?.data?.audioUrl || payload?.data?.url || payload?.result?.audio_url || payload?.result?.url || '';
     async function waitForTask(taskId) { for (let attempt=0; attempt<300; attempt+=1) { await new Promise(resolve => setTimeout(resolve,2000)); let result; try { result = await request(urls.task.replace('__TASK__',encodeURIComponent(taskId))); } catch (error) { const retryable = [409,425,429,500,502,503,504].includes(Number(error.status)); if (retryable && attempt < 299) continue; throw error; } const source = findAudio(result.payload), state = String(result.payload?.status || result.payload?.state || result.payload?.data?.status || '').toLowerCase(); if (source) return source; if (['failed','error','cancelled','canceled','expired'].includes(state)) throw new Error(result.payload?.message || 'The speech task failed.'); } throw new Error('The audio task timed out. Please try again.'); }
-    async function generateAudio(event) { event.preventDefault(); const script = text.value.trim(); if (!script || !voice.value || userCreditsRemaining === 0) return; generate.disabled = true; setStatus('Generating audio…'); try { const result = await request(urls.generate,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({text:script,voice_id:voice.value,model:activeProvider === 'elevenlabs' && selectedVoice?.provider !== 'clone' ? modelValue.value : null})}); if (result.payload && Object.prototype.hasOwnProperty.call(result.payload,'remaining_credits')) setRemainingCredits(result.payload.remaining_credits); let source = ''; if (!result.contentType.includes('json')) source = URL.createObjectURL(await result.response.blob()); else source = findAudio(result.payload) || (findTask(result.payload) ? await waitForTask(findTask(result.payload)) : ''); if (!source) throw new Error('Audio could not be generated.'); if (!result.payload?.audio_id && !source.startsWith(location.origin) && !source.startsWith('blob:')) { try { const saved = await request(urls.persist,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({audio_url:source,text:script,voice_id:voice.value})}); source = findAudio(saved.payload) || source; } catch (error) {} } outputAudio.src = source; output.classList.add('is-visible'); outputAudio.play().catch(() => {}); text.value = ''; updateComposer(); setStatus('Audio ready.'); loadHistory(); } catch (error) { setStatus(error.message,true); } finally { updateComposer(); } }
+    async function generateAudio(event) { event.preventDefault(); const script = text.value.trim(); if (!script || !voice.value || userCreditsRemaining === 0) return; generate.disabled = true; setStatus('Generating audio…'); try { const result = await request(urls.generate,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({text:script,voice_id:voice.value,speed:Number($('#studio-speed').value),model:activeProvider === 'elevenlabs' && selectedVoice?.provider !== 'clone' ? modelValue.value : null})}); if (result.payload && Object.prototype.hasOwnProperty.call(result.payload,'remaining_credits')) setRemainingCredits(result.payload.remaining_credits); let source = ''; if (!result.contentType.includes('json')) source = URL.createObjectURL(await result.response.blob()); else source = findAudio(result.payload) || (findTask(result.payload) ? await waitForTask(findTask(result.payload)) : ''); if (!source) throw new Error('Audio could not be generated.'); if (!result.payload?.audio_id && !source.startsWith(location.origin) && !source.startsWith('blob:')) { try { const saved = await request(urls.persist,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({audio_url:source,text:script,voice_id:voice.value})}); source = findAudio(saved.payload) || source; } catch (error) {} } outputAudio.src = source; output.classList.add('is-visible'); outputAudio.play().catch(() => {}); text.value = ''; updateComposer(); setStatus('Audio ready.'); loadHistory(); } catch (error) { setStatus(error.message,true); } finally { updateComposer(); } }
     async function boot() { try { const result = await request(urls.studio); studio = result.payload; renderAccount(); renderHelpers(); renderLanguages(); renderProviders(); await switchProvider((studio.providers || []).some(item => item.id === activeProvider) ? activeProvider : studio.providers?.[0]?.id); loadHistory(); } catch (error) { badge.textContent = 'Unavailable'; helperbar.innerHTML = '<span style="color:#d64c4c;font-size:11px">Studio configuration could not be loaded.</span>'; setStatus(error.message,true); } }
     text.addEventListener('input',updateComposer);
     form.addEventListener('submit',generateAudio);
     voicePicker.addEventListener('click',openVoiceModal);
+    const speed = $('#studio-speed');
+    const updateSpeed = () => { $('#studio-speed-value').value = Number(speed.value).toFixed(2) + '×'; };
+    speed.addEventListener('input', updateSpeed);
+    $('#studio-speed-reset').addEventListener('click', () => { speed.value = '1'; updateSpeed(); });
     $('#studio-voice-reset').addEventListener('click',() => { clearVoice(); setStatus('Voice selection cleared.'); });
     modelValue.addEventListener('change',() => { try { localStorage.setItem(modelStorageKey, modelValue.value); } catch (error) {} });
     modelReset.addEventListener('click',() => { const first = modelValue.options[0]; if (!first) return; modelValue.value = first.value; try { localStorage.setItem(modelStorageKey, first.value); } catch (error) {} });

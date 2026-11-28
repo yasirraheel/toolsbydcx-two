@@ -9,8 +9,8 @@
     @include('partials.seo')
     <script>
         (function () {
-            try { document.documentElement.setAttribute('data-theme', localStorage.getItem('toolsbydcx-theme') === 'light' ? 'light' : 'dark'); }
-            catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+            try { document.documentElement.setAttribute('data-theme', localStorage.getItem('toolsbydcx-theme') === 'dark' ? 'dark' : 'light'); }
+            catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
         })();
     </script>
 
@@ -550,9 +550,10 @@
 
     @stack('style')
     <link href="{{ asset('assets/css/theme-switcher.css') }}?v={{ @filemtime(base_path('../assets/css/theme-switcher.css')) }}" rel="stylesheet">
+    @include($activeTemplate . 'partials.member_portal_style')
 </head>
 
-<body>
+<body @class(['dcx-member-portal' => request()->routeIs('user.*', 'plans') && auth()->check() && !auth()->user()->is_reseller])>
 
     {{-- Main Page Wrapper with Floating Sidebar Card Layout --}}
     <div class="page-wrapper default-version d-flex flex-column min-vh-100" style="background-color: #0b0f19;">
@@ -570,7 +571,13 @@
                         @if(auth()->check() && auth()->user()->is_reseller && (request()->routeIs('user.deposit*') || request()->is('user/deposit*') || request()->routeIs('reseller*') || !request()->routeIs('user.home', 'plans*')))
                             @include('reseller.partials.sidenav')
                         @else
-                            @include($activeTemplate . 'partials.user_sidenav')
+                            <a class="member-rail-brand" href="{{ route('user.home') }}" aria-label="@lang('Dashboard')">
+                                <img src="{{ siteLogo() }}" alt="{{ gs('site_name') }}">
+                                <span class="member-wordmark" aria-hidden="true">ToolsBy<b>DCX</b></span>
+                            </a>
+                            <div class="member-rail-links">
+                                @include($activeTemplate . 'partials.user_sidenav')
+                            </div>
                         @endif
                     </div>
                 </div>
@@ -814,8 +821,7 @@
             // Floating Sidebar dropdown handler
             $(document).on('click', '.sidebar-dropdown-toggle', function(e) {
                 e.preventDefault();
-                var parent = $(this).closest('.sidebar-dropdown-group');
-                var submenu = parent.find('.sidebar-submenu-box');
+                var submenu = $(this).next('.sidebar-submenu-box');
                 var arrow = $(this).find('.dropdown-arrow');
                 submenu.stop(true, true).slideToggle(200);
                 arrow.toggleClass('rotate-180');

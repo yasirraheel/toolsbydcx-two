@@ -31,17 +31,8 @@ class UserController extends Controller
             return redirect()->route('reseller.dashboard');
         }
 
-        $isAdmin = auth()->guard('admin')->check() || session()->get('is_admin_testing') === true;
-
+        $isAdmin = false;
         $adminAccounts = null;
-        if ($isAdmin) {
-            $adminAccounts = \App\Models\AccountListing::with('socialMedia')
-                ->where('status', \App\Constants\Status::LISTING_ACTIVE)
-                ->whereHas('socialMedia', function($q) {
-                    $q->where('status', \App\Constants\Status::ENABLE);
-                })
-                ->get();
-        }
 
         // Every user receives only concrete account IDs assigned by the admin.
         // Plan assignment resolves one account per selected platform server-side.

@@ -75,7 +75,7 @@
                                                 <div class="col-md-12">
                                                     <div class="form-group">
                                                         <label>{{ __(keyToTitle($k)) }}</label>
-                                                        <input type="text" class="form-control" name="{{ $k }}" value="{{ @$content->data_values->$k }}" required>
+                                                        <input type="text" class="form-control" name="{{ $k }}" value="{{ @$content->data_values->$k }}" @required($key !== "login")>
                                                     </div>
                                                 </div>
                                             @endif

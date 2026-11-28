@@ -24,9 +24,35 @@ class OpenRadioMusicService
         return $this->client()->post($this->url('music'), $payload);
     }
 
+    public function soundEffect(array $payload): Response
+    {
+        return $this->client()->post($this->url('sound-effects'), $payload);
+    }
+
+    public function dialogue(array $payload): Response
+    {
+        return $this->client()->post($this->url('dialogue'), $payload);
+    }
+
+    public function isolate($stream, string $extension): Response
+    {
+        return $this->client(false)->attach('file', $stream, 'source.' . $extension)
+            ->post($this->url('voice-isolate'), ['async' => 'true']);
+    }
+
+    public function narrate(array $payload): Response
+    {
+        return $this->client()->post($this->url('tts'), $payload);
+    }
+
     public function task(string $taskId): Response
     {
         return $this->client()->get($this->url('tasks/' . rawurlencode($taskId)));
+    }
+
+    public function taskAudio(string $taskId): Response
+    {
+        return $this->client()->accept('*/*')->get($this->url('tasks/' . rawurlencode($taskId) . '/audio'));
     }
 
     public function account(): Response
@@ -34,16 +60,16 @@ class OpenRadioMusicService
         return $this->client()->get($this->url('me'));
     }
 
-    private function client()
+    private function client(bool $json = true)
     {
         $setting = TtsSetting::query()->first();
 
-        return Http::withToken((string) ($setting?->decryptedApiKey() ?? ''))
+        $client = Http::withToken((string) ($setting?->decryptedApiKey() ?? ''))
             ->acceptJson()
-            ->asJson()
             ->withOptions(['allow_redirects' => false])
             ->timeout(60)
             ->connectTimeout(10);
+        return $json ? $client->asJson() : $client;
     }
 
     private function url(string $path): string

@@ -8,8 +8,8 @@
     @include('partials.seo')
     <script>
         (function () {
-            try { document.documentElement.setAttribute('data-theme', localStorage.getItem('toolsbydcx-theme') === 'light' ? 'light' : 'dark'); }
-            catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+            try { document.documentElement.setAttribute('data-theme', localStorage.getItem('toolsbydcx-theme') === 'dark' ? 'dark' : 'light'); }
+            catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
         })();
     </script>
     <!-- Bootstrap CSS -->

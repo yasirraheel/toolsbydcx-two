@@ -15,6 +15,12 @@ use Illuminate\Support\Str;
 class MusicController extends Controller
 {
     private const GENERATION_COST = 4000;
+    private const EFFECT_MODE = 'sound_effect';
+    private const EFFECT_COST = 250;
+    private const DIALOGUE_MODE = 'dialogue';
+    private const BOOK_MODE = 'audiobook';
+    private const ISOLATION_MODE = 'isolation';
+    private const ISOLATION_COST = 500;
 
     public function __construct(
         private readonly OpenRadioMusicService $music,
@@ -55,6 +61,7 @@ class MusicController extends Controller
 
         $items = MusicGeneration::query()
             ->where('user_id', $request->user()->id)
+            ->whereNotIn('mode', [self::EFFECT_MODE, self::DIALOGUE_MODE, self::BOOK_MODE, self::ISOLATION_MODE])
             ->latest()
             ->limit(50)
             ->get()
@@ -102,24 +109,218 @@ class MusicController extends Controller
             }
         }
 
-        if (!$this->credits->reserve($request->user(), self::GENERATION_COST)) {
+        return $this->generateAudio($request, $payload, $payload, self::GENERATION_COST);
+    }
+
+    public function effects(Request $request)
+    {
+        $this->ensureAccess($request);
+
+        return view('templates.basic.user.sound-effects', [
+            'pageTitle' => 'Sound Effects',
+            'configured' => $this->music->configured(),
+            'cost' => self::EFFECT_COST,
+            'effects' => MusicGeneration::query()
+                ->where('user_id', $request->user()->id)
+                ->where('mode', self::EFFECT_MODE)
+                ->latest()->limit(20)->get()
+                ->map(fn (MusicGeneration $generation) => $this->publicGeneration($generation)),
+        ]);
+    }
+
+    public function generateEffect(Request $request)
+    {
+        $this->ensureAccess($request);
+        abort_unless($this->music->configured(), 503);
+        $validated = $request->validate([
+            'text' => ['required', 'string', 'min:3', 'max:450'],
+            'duration_seconds' => ['nullable', 'numeric', 'between:0.5,30'],
+            'prompt_influence' => ['nullable', 'numeric', 'between:0,1'],
+            'loop' => ['nullable', 'boolean'],
+        ]);
+        $provider = ['text' => $validated['text'], 'loop' => $request->boolean('loop'), 'async' => true];
+        foreach (['duration_seconds', 'prompt_influence'] as $field) {
+            if (isset($validated[$field])) {
+                $provider[$field] = (float) $validated[$field];
+            }
+        }
+
+        return $this->generateAudio($request, ['mode' => self::EFFECT_MODE, 'description' => $provider['text']], $provider, self::EFFECT_COST);
+    }
+
+    public function dialogue(Request $request)
+    {
+        $this->ensureAccess($request);
+
+        return view('templates.basic.user.dialogue', [
+            'pageTitle' => 'Text to Dialogue',
+            'configured' => $this->music->configured(),
+            'voices' => $this->music->configured() ? $this->dialogueVoices() : [],
+            'dialogues' => MusicGeneration::query()
+                ->where('user_id', $request->user()->id)
+                ->where('mode', self::DIALOGUE_MODE)
+                ->latest()->limit(20)->get()
+                ->map(fn (MusicGeneration $generation) => $this->publicGeneration($generation)),
+        ]);
+    }
+
+    public function generateDialogue(Request $request)
+    {
+        $this->ensureAccess($request);
+        abort_unless($this->music->configured(), 503);
+        $validated = $request->validate([
+            'text' => ['required', 'string', 'min:5', 'max:10000'],
+            'speakers' => ['required', 'array', 'list', 'min:2', 'max:26'],
+            'speakers.*' => ['required', 'regex:/^[A-Za-z0-9_-]{1,180}$/D'],
+            'delay' => ['nullable', 'numeric', 'between:0,5'],
+        ]);
+        if (array_diff($validated['speakers'], array_keys($this->dialogueVoices()))) {
+            return response()->json(['message' => 'Use the voice picker to choose an available voice for each speaker.'], 422);
+        }
+        $lines = preg_split('/\R/u', $validated['text'], -1, PREG_SPLIT_NO_EMPTY);
+        $speakerLimit = count($validated['speakers']);
+        $used = [];
+        foreach ($lines as $line) {
+            if (!preg_match('/^([A-Z])>\s*(\S.*)$/u', trim($line), $parts) || ord($parts[1]) - ord('A') >= $speakerLimit) {
+                return response()->json(['message' => 'Start each line with a configured speaker, for example A> Hello.'], 422);
+            }
+            $used[$parts[1]] = true;
+        }
+        if (count($used) < 2) {
+            return response()->json(['message' => 'Add lines for at least two speakers.'], 422);
+        }
+
+        $provider = [
+            'text' => $validated['text'],
+            'speakers' => array_map(fn ($voice) => ['voice_id' => $voice, 'speed' => 1.0], $validated['speakers']),
+            'delay' => (float) ($validated['delay'] ?? .3),
+            'async' => true,
+        ];
+
+        return $this->generateAudio($request, ['mode' => self::DIALOGUE_MODE, 'description' => $provider['text']], $provider, mb_strlen($provider['text']));
+    }
+
+    public function audiobooks(Request $request)
+    {
+        return $this->audioWorkspace($request, self::BOOK_MODE);
+    }
+
+    public function isolation(Request $request)
+    {
+        return $this->audioWorkspace($request, self::ISOLATION_MODE);
+    }
+
+    private function audioWorkspace(Request $request, string $mode)
+    {
+        $this->ensureAccess($request);
+        $book = $mode === self::BOOK_MODE;
+        $configured = $this->music->configured();
+
+        return view('templates.basic.user.audio-workspace', [
+            'pageTitle' => $book ? 'Audiobooks' : 'Audio Isolation',
+            'book' => $book,
+            'configured' => $configured,
+            'voices' => $book && $configured ? $this->dialogueVoices() : [],
+            'cost' => self::ISOLATION_COST,
+            'jobs' => MusicGeneration::query()
+                ->where('user_id', $request->user()->id)->where('mode', $mode)
+                ->latest()->limit(20)->get()
+                ->map(fn (MusicGeneration $generation) => $this->publicGeneration($generation)),
+        ]);
+    }
+
+    public function generateChapter(Request $request)
+    {
+        $this->ensureAccess($request);
+        abort_unless($this->music->configured(), 503);
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:80'],
+            'chapter' => ['required', 'string', 'max:80'],
+            'text' => ['nullable', 'required_without:manuscript', 'string', 'max:10000'],
+            'manuscript' => ['nullable', 'file', 'mimes:txt', 'max:40'],
+            'voice' => ['required', 'string'],
+        ]);
+        $text = trim($data['text'] ?? (isset($data['manuscript']) ? $data['manuscript']->get() : ''));
+        if (!mb_check_encoding($text, 'UTF-8') || mb_strlen($text) < 3 || mb_strlen($text) > 10000 || !isset($this->dialogueVoices()[$data['voice']])) {
+            return response()->json(['message' => 'Choose a voice and provide a UTF-8 chapter of 3 to 10,000 characters.'], 422);
+        }
+
+        return $this->generateAudio(
+            $request, ['mode' => self::BOOK_MODE, 'title' => $data['title'], 'description' => $data['chapter']],
+            ['text' => $text, 'voice_id' => $data['voice'], 'async' => true], mb_strlen($text)
+        );
+    }
+
+    public function isolateAudio(Request $request)
+    {
+        $this->ensureAccess($request);
+        abort_unless($this->music->configured(), 503);
+        $data = $request->validate([
+            'media' => ['required', 'file', 'mimes:mp3,wav,m4a,mp4,webm', 'max:20480'],
+            'permission' => ['accepted'],
+        ]);
+        $file = $data['media'];
+        $stream = fopen($file->getPathname(), 'rb');
+        abort_unless($stream, 422);
+        try {
+            return $this->generateAudio(
+                $request, ['mode' => self::ISOLATION_MODE, 'description' => mb_substr($file->getClientOriginalName(), 0, 120)],
+                ['stream' => $stream, 'extension' => $file->extension()], self::ISOLATION_COST
+            );
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+    }
+
+    private function dialogueVoices(): array
+    {
+        return \Illuminate\Support\Facades\Cache::remember('dcx_dialogue_public_voices', now()->addMinutes(5), function () {
+            try {
+                $result = app(\App\Services\OpenRadioTtsService::class)->voices(null, 1, 32);
+                $voices = [];
+                foreach ($result->successful() ? $result->json('data', []) : [] as $voice) {
+                    $id = $voice['voice_id'] ?? $voice['id'] ?? null;
+                    $name = $voice['name'] ?? null;
+                    if (is_string($id) && is_string($name) && preg_match('/^[A-Za-z0-9_-]{1,180}$/D', $id)) {
+                        $voices[$id] = $name;
+                    }
+                }
+
+                return $voices;
+            } catch (\Illuminate\Http\Client\ConnectionException) {
+                return [];
+            }
+        });
+    }
+
+    private function generateAudio(Request $request, array $payload, array $providerPayload, int $cost)
+    {
+        if (!$this->credits->reserve($request->user(), $cost)) {
             return response()->json([
                 'success' => false,
-                'message' => 'This account does not have enough assigned credits for music generation.',
+                'message' => 'This account does not have enough assigned credits for this generation.',
                 'remaining' => $this->credits->remaining($request->user()),
             ], 402);
         }
 
         try {
-            $upstream = $this->music->generate($payload);
+            $upstream = match ($payload['mode']) {
+                self::EFFECT_MODE => $this->music->soundEffect($providerPayload),
+                self::DIALOGUE_MODE => $this->music->dialogue($providerPayload),
+                self::BOOK_MODE => $this->music->narrate($providerPayload),
+                self::ISOLATION_MODE => $this->music->isolate($providerPayload['stream'], $providerPayload['extension']),
+                default => $this->music->generate($providerPayload),
+            };
             if (!$upstream->successful()) {
-                $this->credits->refund($request->user(), self::GENERATION_COST);
+                $this->credits->refund($request->user(), $cost);
                 return $this->forwardError($upstream);
             }
 
             if ($this->isAudioResponse($upstream)) {
                 $generation = MusicGeneration::create($this->generationAttributes($request, $payload));
-                $generation->update(['credit_cost' => self::GENERATION_COST]);
+                $generation->update(['credit_cost' => $cost]);
                 $this->saveAudio($generation, $upstream->body(), (string) $upstream->header('Content-Type'));
 
                 return response()->json([
@@ -137,13 +338,13 @@ class MusicController extends Controller
                     'task_id' => $this->findTaskId($responsePayload),
                     'status' => $this->normalizeStatus($this->findStatus($responsePayload) ?: 'queued'),
                     'provider_data' => $responsePayload,
-                    'credit_cost' => self::GENERATION_COST,
+                    'credit_cost' => $cost,
                 ]
             ));
 
             $audioUrl = $this->findAudioUrl($responsePayload);
             if ($audioUrl && !$this->saveRemoteAudio($generation, $audioUrl)) {
-                $generation->update(['status' => 'failed', 'error_message' => 'The generated music could not be saved.']);
+                $generation->update(['status' => 'failed', 'error_message' => 'The generated audio could not be saved.']);
                 $this->refundGenerationCredits($generation);
             }
 
@@ -153,11 +354,11 @@ class MusicController extends Controller
                 'remaining_credits' => $this->credits->remaining($request->user()),
             ])->header('Cache-Control', 'no-store');
         } catch (\Throwable $e) {
-            $this->credits->refund($request->user(), self::GENERATION_COST);
+            $this->credits->refund($request->user(), $cost);
             report($e);
             return response()->json([
                 'success' => false,
-                'message' => 'The music service is temporarily unavailable. Your credits were restored; please try again.',
+                'message' => 'The audio service is temporarily unavailable. Your credits were restored; please try again.',
             ], 502)->header('Cache-Control', 'no-store');
         }
     }
@@ -186,12 +387,12 @@ class MusicController extends Controller
 
         if (in_array($status, ['failed', 'error', 'cancelled', 'canceled'], true)) {
             $generation->status = 'failed';
-            $generation->error_message = 'The music generation could not be completed.';
+            $generation->error_message = 'The audio generation could not be completed.';
             $this->refundGenerationCredits($generation);
         } elseif ($audioUrl = $this->findAudioUrl($payload)) {
             if (!$this->saveRemoteAudio($generation, $audioUrl)) {
                 $generation->status = 'failed';
-                $generation->error_message = 'The generated music could not be saved.';
+                $generation->error_message = 'The generated audio could not be saved.';
                 $this->refundGenerationCredits($generation);
             }
         } elseif (filled($status)) {
@@ -247,7 +448,6 @@ class MusicController extends Controller
             'make_instrumental' => (bool) ($payload['make_instrumental'] ?? false),
             'async' => true,
             'status' => 'queued',
-            'credit_cost' => self::GENERATION_COST,
             'credits_refunded' => false,
         ];
     }
@@ -344,7 +544,17 @@ class MusicController extends Controller
     private function saveRemoteAudio(MusicGeneration $generation, string $audioUrl): bool
     {
         try {
-            $source = Http::accept('*/*')->timeout(90)->connectTimeout(10)->get($audioUrl);
+            $task = $generation->task_id;
+            if (in_array($generation->mode, [self::EFFECT_MODE, self::DIALOGUE_MODE, self::BOOK_MODE, self::ISOLATION_MODE], true)) {
+                if (!$task || !ctype_digit($task)) {
+                    return false;
+                }
+                $source = $this->music->taskAudio($task);
+            } elseif ($task && $audioUrl === 'https://openradio.io/api/v1/tasks/' . rawurlencode($task) . '/audio') {
+                $source = $this->music->taskAudio($task);
+            } else {
+                $source = Http::accept('*/*')->timeout(90)->connectTimeout(10)->get($audioUrl);
+            }
             if (!$source->successful() || !str_starts_with(strtolower((string) $source->header('Content-Type')), 'audio/')) {
                 return false;
             }
