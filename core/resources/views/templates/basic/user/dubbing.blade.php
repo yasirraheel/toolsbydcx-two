@@ -219,7 +219,7 @@
                 const chunkUploadUrl = @json(route('user.tts.dubbing.chunk'));
                 const uploadChunkSize = 2 * 1024 * 1024;
 
-                function sendChunk(payload, chunkIndex, totalChunks, completedBytes, fileSize, attempt = 1) {
+                function sendChunk(payload, chunkIndex, totalChunks, completedBytes, fileSize) {
                     return new Promise((resolve, reject) => {
                         const xhr = new XMLHttpRequest();
                         xhr.open('POST', chunkUploadUrl, true);
@@ -273,7 +273,11 @@
                         const end = Math.min(file.size, start + uploadChunkSize);
                         let partResult = null;
                         let lastError = null;
-                        for (let attempt = 1; attempt <= 3; attempt++) {
+                        // Do not automatically replay the final part: the server may
+                        // have already created a billable provider job before a
+                        // response/network failure. Earlier parts are idempotent.
+                        const maxAttempts = chunkIndex === totalChunks - 1 ? 1 : 3;
+                        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
                             const payload = new FormData();
                             for (const [key, value] of base.entries()) payload.append(key, value);
                             payload.append('chunk', file.slice(start, end), file.name);
@@ -283,12 +287,12 @@
                             payload.append('total_size', String(file.size));
                             payload.append('original_name', file.name);
                             try {
-                                partResult = await sendChunk(payload, chunkIndex, totalChunks, completedBytes, file.size, attempt);
+                                partResult = await sendChunk(payload, chunkIndex, totalChunks, completedBytes, file.size);
                                 break;
                             } catch (error) {
                                 lastError = error;
-                                if (attempt < 3) {
-                                    setStatus(`Part ${chunkIndex + 1}/${totalChunks} interrupted; retrying… (${attempt}/2)`);
+                                if (attempt < maxAttempts) {
+                                    setStatus(`Part ${chunkIndex + 1}/${totalChunks} interrupted; retrying… (${attempt}/${maxAttempts - 1})`);
                                     await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
                                 }
                             }
