@@ -177,15 +177,86 @@ final class DubbingController extends Controller
         $metadata = json_decode($disk->get($metadataPath), true, 512, JSON_THROW_ON_ERROR);
         abort_unless((int) ($metadata['owner'] ?? 0) === (int) $request->user()->getAuthIdentifier(), 403);
 
+        if (in_array($metadata['state'] ?? null, ['starting', 'processing'], true)) {
+            return $this->storedUploadResponse($validated['upload_id'], $metadata['state']);
+        }
+
         $historyProject = collect($this->history($request))->first(fn ($item) => ($item['upload_id'] ?? null) === $validated['upload_id']);
         if ($historyProject) {
             return $this->projectResponse($historyProject);
         }
 
+        $metadata['state'] = 'starting';
+        $metadata['error'] = null;
+        $disk->put($metadataPath, json_encode($metadata, JSON_THROW_ON_ERROR));
+
         $path = $disk->path($directory . '/source.' . $metadata['extension']);
         abort_unless(is_file($path), 404);
 
-        return $this->submitFile($request, $path, $metadata['extension'], $metadata['original_name'], $metadata, $validated['upload_id']);
+        $uploadId = $validated['upload_id'];
+        register_shutdown_function(function () use ($request, $uploadId): void {
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            }
+            $this->processStoredUpload($request, $uploadId);
+        });
+
+        return $this->storedUploadResponse($uploadId, 'starting');
+    }
+
+    private function processStoredUpload(Request $request, string $uploadId): void
+    {
+        $disk = Storage::disk('local');
+        $directory = $this->uploadDirectory($request, $uploadId);
+        $metadataPath = $directory . '/metadata.json';
+
+        try {
+            if (!$disk->exists($metadataPath)) {
+                return;
+            }
+            $metadata = json_decode($disk->get($metadataPath), true, 512, JSON_THROW_ON_ERROR);
+            if (!empty($metadata['job_id'])) {
+                return;
+            }
+            $metadata['state'] = 'processing';
+            $disk->put($metadataPath, json_encode($metadata, JSON_THROW_ON_ERROR));
+
+            $path = $disk->path($directory . '/source.' . $metadata['extension']);
+            $response = $this->submitFile($request, $path, $metadata['extension'], $metadata['original_name'], $metadata, $uploadId);
+            $data = method_exists($response, 'getData') ? $response->getData(true) : [];
+            $metadata = json_decode($disk->get($metadataPath), true) ?: $metadata;
+            if (!empty($data['success']) && !empty($data['job']['id'])) {
+                $metadata['state'] = 'processing';
+                $metadata['job_id'] = $data['job']['id'];
+                $metadata['error'] = null;
+            } else {
+                $metadata['state'] = 'failed';
+                $metadata['error'] = $data['message'] ?? 'The dubbing service could not accept this file.';
+            }
+            $disk->put($metadataPath, json_encode($metadata, JSON_THROW_ON_ERROR));
+        } catch (\Throwable $exception) {
+            Log::error('Stored OpenRadio dubbing upload failed.', [
+                'exception' => $exception,
+                'upload_id' => $uploadId,
+                'user_id' => $request->user()?->getAuthIdentifier(),
+            ]);
+            if ($disk->exists($metadataPath)) {
+                $metadata = json_decode($disk->get($metadataPath), true) ?: [];
+                $metadata['state'] = 'failed';
+                $metadata['error'] = 'The dubbing service could not accept this file. Please retry.';
+                $disk->put($metadataPath, json_encode($metadata));
+            }
+        }
+    }
+
+    private function storedUploadResponse(string $uploadId, string $state)
+    {
+        return response()->json([
+            'success' => true,
+            'upload_id' => $uploadId,
+            'status' => $state,
+            'status_url' => route('user.tts.dubbing.status', ['upload_id' => $uploadId]),
+        ], 202)->header('Cache-Control', 'no-store');
     }
 
     private function submitFile(Request $request, string $path, string $extension, string $label, array $validated, ?string $uploadId = null)
@@ -277,7 +348,46 @@ final class DubbingController extends Controller
     {
         $this->authorizeVoiceAccess($request);
         abort_unless($this->enabled(), 503);
-        $project = $this->project($request);
+        $storedUpload = null;
+        if ($request->filled('upload_id')) {
+            abort_unless(preg_match('/^[a-f0-9]{32}$/i', (string) $request->query('upload_id')), 404);
+            $storedUpload = $this->storedUpload($request, (string) $request->query('upload_id'));
+            abort_unless($storedUpload, 404);
+            if (($storedUpload['state'] ?? null) === 'failed') {
+                return response()->json([
+                    'status' => 'failed',
+                    'error' => $storedUpload['error'] ?? 'The dubbing service could not accept this file.',
+                ]);
+            }
+            if (empty($storedUpload['job_id'])) {
+                return response()->json([
+                    'status' => 'processing',
+                    'retryable' => true,
+                    'message' => 'The server is sending your upload to the dubbing service.',
+                ], 202)->header('Cache-Control', 'private, no-store');
+            }
+        }
+        $project = $storedUpload
+            ? collect($this->history($request))->first(fn ($item) => ($item['upload_id'] ?? null) === $request->query('upload_id'))
+            : $this->project($request);
+        if (!$project && $storedUpload && !empty($storedUpload['job_id'])) {
+            $project = [
+                'owner' => $storedUpload['owner'],
+                'id' => (string) $storedUpload['job_id'],
+                'upload_id' => (string) $request->query('upload_id'),
+                'target_language' => $storedUpload['target_language'] ?? 'en',
+                'source_language' => $storedUpload['source_language'] ?? 'auto',
+                'label' => $storedUpload['original_name'] ?? 'Dub project',
+                'status' => 'processing',
+            ];
+        }
+        if (!$project && $storedUpload) {
+            return response()->json([
+                'status' => 'processing',
+                'retryable' => true,
+                'message' => 'The dubbing task is being prepared.',
+            ], 202)->header('Cache-Control', 'private, no-store');
+        }
         abort_unless($project, 404);
 
         try {
@@ -408,6 +518,19 @@ final class DubbingController extends Controller
     private function uploadDirectory(Request $request, string $uploadId): string
     {
         return 'dubbing-uploads/' . (int) $request->user()->getAuthIdentifier() . '/' . strtolower($uploadId);
+    }
+
+    private function storedUpload(Request $request, string $uploadId): ?array
+    {
+        $disk = Storage::disk('local');
+        $path = $this->uploadDirectory($request, $uploadId) . '/metadata.json';
+        if (!$disk->exists($path)) {
+            return null;
+        }
+        $metadata = json_decode($disk->get($path), true);
+        return is_array($metadata) && (int) ($metadata['owner'] ?? 0) === (int) $request->user()->getAuthIdentifier()
+            ? $metadata
+            : null;
     }
 
     private function history(Request $request): array

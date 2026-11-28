@@ -205,6 +205,7 @@
                                 return;
                             }
                             if (job.status === 'failed') {
+                                if (pendingUploadId && retryButton) retryButton.hidden = false;
                                 setStatus(job.error || 'The provider could not create this dub.', true);
                                 return;
                             }
@@ -356,12 +357,16 @@
                 }
 
                 async function showStartedJob(payload) {
-                    pendingUploadId = null;
-                    localStorage.removeItem(pendingStorageKey);
-                    if (retryButton) retryButton.hidden = true;
-                    addHistoryItem(payload.job);
+                    if (payload.job) {
+                        pendingUploadId = null;
+                        localStorage.removeItem(pendingStorageKey);
+                        if (retryButton) retryButton.hidden = true;
+                        addHistoryItem(payload.job);
+                    }
                     if (payload.status_url) {
-                        window.history.replaceState({}, '', @json(route('user.tts.dubbing')) + '?job=' + encodeURIComponent(payload.job.id));
+                        if (payload.job?.id) {
+                            window.history.replaceState({}, '', @json(route('user.tts.dubbing')) + '?job=' + encodeURIComponent(payload.job.id));
+                        }
                         await poll(payload.status_url);
                     }
                 }
