@@ -271,6 +271,7 @@ final class DubbingController extends Controller
                 // either provider deployment accepts the request.
                 'target_lang' => $validated['target_language'],
                 'target_language' => $validated['target_language'],
+                'source_lang' => $validated['source_language'] ?? 'auto',
                 'source_language' => $validated['source_language'] ?? 'auto',
                 // OpenRadio receives multipart fields as strings. These values
                 // intentionally use the documented form-data representation so
@@ -287,7 +288,7 @@ final class DubbingController extends Controller
                     $reason = implode(' ', array_map('strval', $reason));
                 }
                 $message = is_string($reason) && str_contains(strtolower($reason), 'no clear spoken dialogue')
-                    ? 'No clear speech was detected. Try a longer recording with a clearly audible speaker.'
+                    ? 'The provider could not detect speech in this short clip. Select the exact source language (for example Urdu) and retry; a longer clip may also be required.'
                     : (is_string($reason) && $reason !== '' ? $reason : 'The provider could not start your dub. Please try again.');
                 if ($request->expectsJson()) {
                     return response()->json(['success' => false, 'message' => $message], 502);
