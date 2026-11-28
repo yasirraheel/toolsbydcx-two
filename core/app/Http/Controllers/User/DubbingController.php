@@ -98,7 +98,7 @@ final class DubbingController extends Controller
         }
 
         $owner = (string) $request->user()->getAuthIdentifier();
-        $directory = "dubbing-chunks/{$owner}/{$validated['upload_id']}";
+        $directory = $this->uploadDirectory($request, $validated['upload_id']);
         $disk = Storage::disk('local');
         $disk->makeDirectory($directory);
         $partName = sprintf('%06d.part', $validated['chunk_index']);
@@ -137,20 +137,68 @@ final class DubbingController extends Controller
             fclose($output);
         }
 
-        try {
-            return $this->submitFile($request, $assembled, $extension, $validated['original_name'], $validated);
-        } finally {
-            $disk->deleteDirectory($directory);
-        }
+        $metadata = [
+            'owner' => (int) $owner,
+            'upload_id' => $validated['upload_id'],
+            'extension' => $extension,
+            'original_name' => $validated['original_name'],
+            'target_language' => $validated['target_language'],
+            'source_language' => $validated['source_language'] ?? 'auto',
+            'num_speakers' => (int) ($validated['num_speakers'] ?? 0),
+            'disable_voice_cloning' => $request->boolean('disable_voice_cloning'),
+            'drop_background_audio' => $request->boolean('drop_background_audio'),
+            'async' => $request->boolean('async', true),
+            'total_size' => (int) $validated['total_size'],
+            'created_at' => now()->toIso8601String(),
+        ];
+        $disk->put($directory . '/metadata.json', json_encode($metadata, JSON_THROW_ON_ERROR));
+
+        return response()->json([
+            'success' => true,
+            'complete' => true,
+            'uploaded' => true,
+            'upload_id' => $validated['upload_id'],
+            'status' => 'uploaded',
+        ])->header('Cache-Control', 'no-store');
     }
 
-    private function submitFile(Request $request, string $path, string $extension, string $label, array $validated)
+    public function start(Request $request)
+    {
+        $this->authorizeVoiceAccess($request);
+        abort_unless($this->enabled(), 503);
+        $validated = $request->validate([
+            'upload_id' => ['required', 'regex:/^[a-f0-9]{32}$/i'],
+        ]);
+
+        $directory = $this->uploadDirectory($request, $validated['upload_id']);
+        $disk = Storage::disk('local');
+        $metadataPath = $directory . '/metadata.json';
+        abort_unless($disk->exists($metadataPath), 404);
+        $metadata = json_decode($disk->get($metadataPath), true, 512, JSON_THROW_ON_ERROR);
+        abort_unless((int) ($metadata['owner'] ?? 0) === (int) $request->user()->getAuthIdentifier(), 403);
+
+        $historyProject = collect($this->history($request))->first(fn ($item) => ($item['upload_id'] ?? null) === $validated['upload_id']);
+        if ($historyProject) {
+            return $this->projectResponse($historyProject);
+        }
+
+        $path = $disk->path($directory . '/source.' . $metadata['extension']);
+        abort_unless(is_file($path), 404);
+
+        return $this->submitFile($request, $path, $metadata['extension'], $metadata['original_name'], $metadata, $validated['upload_id']);
+    }
+
+    private function submitFile(Request $request, string $path, string $extension, string $label, array $validated, ?string $uploadId = null)
     {
         $stream = fopen($path, 'rb');
         abort_unless($stream, 422);
 
         try {
             $result = $this->voice->createDub($stream, $extension, [
+                // The current OpenRadio endpoint reports `target_lang` as the
+                // required multipart field; keep the documented alias too so
+                // either provider deployment accepts the request.
+                'target_lang' => $validated['target_language'],
                 'target_language' => $validated['target_language'],
                 'source_language' => $validated['source_language'] ?? 'auto',
                 // OpenRadio receives multipart fields as strings. These values
@@ -185,15 +233,20 @@ final class DubbingController extends Controller
                 'status' => strtolower((string) ($result->json('status') ?: 'queued')),
                 'created_at' => now()->toIso8601String(),
             ];
+            if ($uploadId) {
+                $project['upload_id'] = $uploadId;
+                $metadataPath = $this->uploadDirectory($request, $uploadId) . '/metadata.json';
+                $disk = Storage::disk('local');
+                if ($disk->exists($metadataPath)) {
+                    $metadata = json_decode($disk->get($metadataPath), true) ?: [];
+                    $metadata['job_id'] = $projectId;
+                    $disk->put($metadataPath, json_encode($metadata, JSON_THROW_ON_ERROR));
+                }
+            }
             $request->session()->put('openradio_dubbing_history', array_slice([$project, ...$this->history($request)], 0, 10));
 
             if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'job' => $project,
-                    'status' => $project['status'],
-                    'status_url' => route('user.tts.dubbing.status', ['job' => $projectId]),
-                ], 202)->header('Cache-Control', 'no-store');
+                return $this->projectResponse($project);
             }
 
             return redirect()->route('user.tts.dubbing', ['job' => $projectId]);
@@ -247,14 +300,17 @@ final class DubbingController extends Controller
                     }
                 }
 
-                return response()->json([
+                $payload = [
                     'status' => $media ? 'completed' : 'failed',
                     'error' => $media ? null : ($response->json('error') ?: 'The provider did not return dubbed media.'),
                     'duration_seconds' => $response->json('duration_seconds'),
                     'credits_charged' => $response->json('credits_charged'),
                     ...$media,
-                ])
-                    ->header('Cache-Control', 'private, no-store');
+                ];
+                if ($media && !empty($project['upload_id'])) {
+                    Storage::disk('local')->deleteDirectory($this->uploadDirectory($request, $project['upload_id']));
+                }
+                return response()->json($payload)->header('Cache-Control', 'private, no-store');
             }
 
             return response()->json([
@@ -337,6 +393,21 @@ final class DubbingController extends Controller
         }
 
         return null;
+    }
+
+    private function projectResponse(array $project)
+    {
+        return response()->json([
+            'success' => true,
+            'job' => $project,
+            'status' => $project['status'] ?? 'queued',
+            'status_url' => route('user.tts.dubbing.status', ['job' => $project['id']]),
+        ], 202)->header('Cache-Control', 'no-store');
+    }
+
+    private function uploadDirectory(Request $request, string $uploadId): string
+    {
+        return 'dubbing-uploads/' . (int) $request->user()->getAuthIdentifier() . '/' . strtolower($uploadId);
     }
 
     private function history(Request $request): array

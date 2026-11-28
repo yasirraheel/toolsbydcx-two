@@ -100,6 +100,7 @@
                         </label>
                         <input type="hidden" name="async" value="1">
                         <button class="btn btn--base" type="submit">Start dubbing</button>
+                        <button id="dubbing-retry" class="btn btn--base mt-2" type="button" hidden>Retry without re-uploading</button>
                     </fieldset>
                 </form>
         </section>
@@ -217,7 +218,11 @@
                 }
 
                 const chunkUploadUrl = @json(route('user.tts.dubbing.chunk'));
+                const startUploadUrl = @json(route('user.tts.dubbing.start'));
                 const uploadChunkSize = 2 * 1024 * 1024;
+                const retryButton = document.getElementById('dubbing-retry');
+                const pendingStorageKey = 'toolsbydcx-dubbing-pending-upload';
+                let pendingUploadId = null;
 
                 function sendChunk(payload, chunkIndex, totalChunks, completedBytes, fileSize) {
                     return new Promise((resolve, reject) => {
@@ -302,7 +307,63 @@
                         result = partResult;
                     }
 
-                    return result;
+                    if (!result?.uploaded || !result.upload_id) {
+                        throw new Error('The server did not finish preparing this upload.');
+                    }
+                    pendingUploadId = result.upload_id;
+                    localStorage.setItem(pendingStorageKey, pendingUploadId);
+                    setStatus('Upload complete. Sending the file to the dubbing service…');
+                    return startUploaded(result.upload_id);
+                }
+
+                function startUploaded(uploadId) {
+                    return new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        const payload = new FormData();
+                        payload.append('_token', form.querySelector('[name="_token"]')?.value || '');
+                        payload.append('upload_id', uploadId);
+                        xhr.open('POST', startUploadUrl, true);
+                        xhr.responseType = 'json';
+                        xhr.timeout = 240000;
+                        xhr.withCredentials = true;
+                        xhr.setRequestHeader('Accept', 'application/json');
+                        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                        xhr.onload = () => {
+                            let response = xhr.response;
+                            if (!response) {
+                                try { response = JSON.parse(xhr.responseText || '{}'); } catch (error) { response = {}; }
+                            }
+                            if (xhr.status >= 200 && xhr.status < 300 && response.success) {
+                                resolve(response);
+                                return;
+                            }
+                            const error = new Error(response.message || `The dubbing service rejected the upload (${xhr.status}).`);
+                            error.uploadId = uploadId;
+                            reject(error);
+                        };
+                        xhr.onerror = () => {
+                            const error = new Error('The dubbing service connection failed.');
+                            error.uploadId = uploadId;
+                            reject(error);
+                        };
+                        xhr.ontimeout = () => {
+                            const error = new Error('The dubbing service took too long to accept the file. You can retry without uploading again.');
+                            error.uploadId = uploadId;
+                            reject(error);
+                        };
+                        xhr.send(payload);
+                    });
+                }
+
+                async function showStartedJob(payload) {
+                    pendingUploadId = null;
+                    localStorage.removeItem(pendingStorageKey);
+                    if (retryButton) retryButton.hidden = true;
+                    addHistoryItem(payload.job);
+                    if (payload.status_url) {
+                        window.history.replaceState({}, '', @json(route('user.tts.dubbing')) + '?job=' + encodeURIComponent(payload.job.id));
+                        await poll(payload.status_url);
+                    }
                 }
 
                 async function submit(event) {
@@ -315,12 +376,10 @@
                     resetMedia();
                     try {
                         const payload = await uploadRequest();
-                        addHistoryItem(payload.job);
-                        if (payload.status_url) {
-                            window.history.replaceState({}, '', @json(route('user.tts.dubbing')) + '?job=' + encodeURIComponent(payload.job.id));
-                            await poll(payload.status_url);
-                        }
+                        await showStartedJob(payload);
                     } catch (error) {
+                        pendingUploadId = error.uploadId || pendingUploadId;
+                        if (retryButton) retryButton.hidden = !pendingUploadId;
                         setStatus(error.message || 'The dubbing request failed.', true);
                     } finally {
                         submitButton.disabled = false;
@@ -329,6 +388,25 @@
                 }
 
                 if (form) form.addEventListener('submit', submit);
+                const storedUploadId = localStorage.getItem(pendingStorageKey);
+                if (storedUploadId && /^[a-f0-9]{32}$/i.test(storedUploadId)) {
+                    pendingUploadId = storedUploadId;
+                    if (retryButton) retryButton.hidden = false;
+                    setStatus('A completed upload is waiting to be sent. You can retry without uploading again.');
+                }
+                if (retryButton) retryButton.addEventListener('click', async () => {
+                    if (!pendingUploadId) return;
+                    retryButton.disabled = true;
+                    setStatus('Retrying the provider submission…');
+                    try {
+                        await showStartedJob(await startUploaded(pendingUploadId));
+                    } catch (error) {
+                        pendingUploadId = error.uploadId || pendingUploadId;
+                        setStatus(error.message || 'The dubbing request failed.', true);
+                    } finally {
+                        retryButton.disabled = false;
+                    }
+                });
                 @if ($project)
                     poll(@json(route('user.tts.dubbing.status', ['job' => $project['id']])));
                 @endif

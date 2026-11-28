@@ -123,6 +123,7 @@ Route::middleware('auth')->name('user.')->group(function () {
                     Route::get('/', 'index')->name('tts.dubbing');
                     Route::post('/', 'store')->middleware('throttle:2,1')->name('tts.dubbing.store');
                     Route::post('/chunks', 'chunk')->middleware('throttle:120,1')->name('tts.dubbing.chunk');
+                    Route::post('/start', 'start')->middleware('throttle:10,1')->name('tts.dubbing.start');
                     Route::get('/status', 'status')->middleware('throttle:30,1')->name('tts.dubbing.status');
                     Route::get('/media/{format}', 'media')->whereIn('format', ['audio', 'video'])->middleware('throttle:60,1')->name('tts.dubbing.media');
                 });
